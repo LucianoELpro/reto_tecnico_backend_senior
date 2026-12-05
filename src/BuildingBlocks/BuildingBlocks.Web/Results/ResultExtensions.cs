@@ -1,4 +1,4 @@
--using BuildingBlocks.Application.Results;
+using BuildingBlocks.Application.Results;
 using Microsoft.AspNetCore.Http;
 
 namespace BuildingBlocks.Web.Results;
