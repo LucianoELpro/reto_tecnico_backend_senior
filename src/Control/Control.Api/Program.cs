@@ -22,8 +22,9 @@ builder.Services.AddJwtVerificacion(builder.Configuration);
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy(CargasEndpoints.PoliticaSubir, p => p.RequireClaim(ClaimsDelToken.Permisos, CargasEndpoints.PoliticaSubir));
 
-// El cuerpo de la subida no puede pasar de 11 MB (10 MB de archivo + margen del formulario).
-const long LimiteCuerpo = 11 * 1024 * 1024;
+// Hasta 12 MB llega al validador (que rechaza con 400 lo que pase de 10 MB, con un mensaje claro).
+// Más de 12 MB ni siquiera se lee: lo corta antes el Gateway con 413 (MaxRequestBodySize de la ruta).
+const long LimiteCuerpo = 12 * 1024 * 1024;
 builder.Services.Configure<FormOptions>(o => o.MultipartBodyLengthLimit = LimiteCuerpo);
 builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = LimiteCuerpo);
 

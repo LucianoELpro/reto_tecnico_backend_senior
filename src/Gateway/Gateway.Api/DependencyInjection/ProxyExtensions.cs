@@ -14,16 +14,29 @@ internal static class ProxyExtensions
     {
         services.AddReverseProxy()
             .LoadFromConfig(configuration.GetSection("ReverseProxy"))
-            .AddTransforms(contexto => contexto.AddRequestTransform(transformacion =>
+            .AddTransforms(contexto =>
             {
-                var correlationId = transformacion.HttpContext.RequestServices
-                    .GetRequiredService<ICorrelationContext>().CorrelationId;
+                // Ida: el servicio recibe el mismo id que generó (o aceptó) el Gateway.
+                contexto.AddRequestTransform(transformacion =>
+                {
+                    var correlationId = CorrelationIdDe(transformacion.HttpContext);
+                    transformacion.ProxyRequest.Headers.Remove(CorrelationHeader.Name);
+                    transformacion.ProxyRequest.Headers.TryAddWithoutValidation(CorrelationHeader.Name, correlationId);
+                    return ValueTask.CompletedTask;
+                });
 
-                transformacion.ProxyRequest.Headers.Remove(CorrelationHeader.Name);
-                transformacion.ProxyRequest.Headers.TryAddWithoutValidation(CorrelationHeader.Name, correlationId);
-                return ValueTask.CompletedTask;
-            }));
+                // Vuelta: YARP copia los headers del servicio y el id quedaría dos veces ("id, id").
+                // Se deja uno solo, el del Gateway.
+                contexto.AddResponseTransform(transformacion =>
+                {
+                    transformacion.HttpContext.Response.Headers[CorrelationHeader.Name] = CorrelationIdDe(transformacion.HttpContext);
+                    return ValueTask.CompletedTask;
+                });
+            });
 
         return services;
     }
+
+    private static string CorrelationIdDe(HttpContext http) =>
+        http.RequestServices.GetRequiredService<ICorrelationContext>().CorrelationId;
 }
