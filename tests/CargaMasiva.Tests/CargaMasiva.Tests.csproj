@@ -20,7 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\CargaMasiva\CargaMasiva.Domain\CargaMasiva.Domain.csproj" />
+    <ProjectReference Include="..\..\src\CargaMasiva\CargaMasiva.Application\CargaMasiva.Application.csproj" />
     <ProjectReference Include="..\..\src\CargaMasiva\CargaMasiva.Infrastructure\CargaMasiva.Infrastructure.csproj" />
     <ProjectReference Include="..\TestSupport\TestSupport.csproj" />
   </ItemGroup>
