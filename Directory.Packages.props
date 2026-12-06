@@ -16,6 +16,7 @@
     <PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.15" />
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
     <PackageVersion Include="Npgsql" Version="10.0.4" />
+    <PackageVersion Include="Npgsql.DependencyInjection" Version="10.0.4" />
     <PackageVersion Include="Dapper" Version="2.1.100" />
   </ItemGroup>
   <ItemGroup Label="Mensajería y resiliencia">

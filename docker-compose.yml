@@ -83,6 +83,32 @@ services:
       postgres:
         condition: service_healthy
 
+  control:
+    build:
+      context: .
+      dockerfile: src/Control/Control.Api/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Control: Host=postgres;Port=5432;Database=reto;Username=control_svc;Password=${CONTROL_DB_PASSWORD};Gss Encryption Mode=Disable
+      Jwt__RutaLlavePublica: /run/secrets/jwt-publica.pem
+      SeaweedFs__UrlFiler: http://seaweedfs:8888
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Usuario: ${RABBITMQ_DEFAULT_USER}
+      RabbitMq__Password: ${RABBITMQ_DEFAULT_PASS}
+      ForwardedHeaders__RedesConfiables__0: 172.30.0.0/16
+    ports:
+      - "5002:8080"
+    volumes:
+      # Control también valida el token (defensa en profundidad), solo con la llave pública.
+      - ./secrets/jwt-publica.pem:/run/secrets/jwt-publica.pem:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_healthy
+
   gateway:
     build:
       context: .
@@ -97,6 +123,7 @@ services:
       - ./secrets/jwt-publica.pem:/run/secrets/jwt-publica.pem:ro
     depends_on:
       - auth
+      - control
 
 volumes:
   postgres_data:

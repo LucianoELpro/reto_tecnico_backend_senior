@@ -1,0 +1,73 @@
+# Pruebas en vivo de Control A TRAVÉS DEL GATEWAY (puerto 5000), como lo usaría el cliente.
+# Ábrelo en Visual Studio y pulsa "Send request" sobre cada bloque, en orden.
+# La contraseña sale de {{passwordCargador}} / {{passwordLector}} en http-client.env.json.user (raíz del repo, no se sube).
+@gateway = http://localhost:5000
+
+### 1. Login como cargador (tiene el permiso cargas:crear)
+# @name login
+POST {{gateway}}/auth/login
+Content-Type: application/json
+
+{
+  "correo": "cargador@reto.local",
+  "password": "{{passwordCargador}}"
+}
+
+### 2. Subir el Excel de ejemplo → 202 con { idCarga } y cabecera Location
+# @name subida
+POST {{gateway}}/cargas
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: multipart/form-data; boundary=limite
+
+--limite
+Content-Disposition: form-data; name="archivo"; filename="carga_masiva_productos.xlsx"
+Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+
+< ../../../samples/carga_masiva_productos.xlsx
+--limite--
+
+### 3. Estado e historial de esa carga
+GET {{gateway}}/cargas/{{subida.response.body.$.idCarga}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### 4. Historial paginado del usuario
+GET {{gateway}}/cargas?pagina=1&tamano=20
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### 5. Un archivo que no es Excel → 400 con ProblemDetails
+POST {{gateway}}/cargas
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: multipart/form-data; boundary=limite
+
+--limite
+Content-Disposition: form-data; name="archivo"; filename="productos.csv"
+Content-Type: text/csv
+
+Periodo,CodigoProducto
+2024-01,P001
+--limite--
+
+### 6. Login como lector (sin permisos)
+# @name lector
+POST {{gateway}}/auth/login
+Content-Type: application/json
+
+{
+  "correo": "lector@reto.local",
+  "password": "{{passwordLector}}"
+}
+
+### 7. El lector intenta subir → 403
+POST {{gateway}}/cargas
+Authorization: Bearer {{lector.response.body.$.accessToken}}
+Content-Type: multipart/form-data; boundary=limite
+
+--limite
+Content-Disposition: form-data; name="archivo"; filename="carga_masiva_productos.xlsx"
+Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+
+< ../../../samples/carga_masiva_productos.xlsx
+--limite--
+
+### 8. Sin token → 401 (lo corta el Gateway)
+GET {{gateway}}/cargas

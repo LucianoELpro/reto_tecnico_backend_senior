@@ -31,7 +31,7 @@ internal sealed class FakeCargas : ICargaRepository, IUnitOfWork
     }
 }
 
-internal sealed class FakeAlmacenamiento : IAlmacenamientoArchivos
+public sealed class FakeAlmacenamiento : IAlmacenamientoArchivos
 {
     public bool Caido { get; set; }
 

@@ -8,10 +8,12 @@
   </Folder>
   <Folder Name="/src/BuildingBlocks/">
     <Project Path="src/BuildingBlocks/BuildingBlocks.Application/BuildingBlocks.Application.csproj" />
+    <Project Path="src/BuildingBlocks/BuildingBlocks.Messaging.RabbitMq/BuildingBlocks.Messaging.RabbitMq.csproj" />
     <Project Path="src/BuildingBlocks/BuildingBlocks.Persistence/BuildingBlocks.Persistence.csproj" />
     <Project Path="src/BuildingBlocks/BuildingBlocks.Web/BuildingBlocks.Web.csproj" />
   </Folder>
   <Folder Name="/src/Control/">
+    <Project Path="src/Control/Control.Api/Control.Api.csproj" />
     <Project Path="src/Control/Control.Application/Control.Application.csproj" />
     <Project Path="src/Control/Control.Domain/Control.Domain.csproj" />
     <Project Path="src/Control/Control.Infrastructure/Control.Infrastructure.csproj" />

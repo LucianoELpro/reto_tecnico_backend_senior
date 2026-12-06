@@ -1,12 +1,12 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Gateway.Api.Security;
+namespace BuildingBlocks.Web.Security;
 
 /// <summary>
-/// Sección "Jwt": lo necesario para VERIFICAR tokens. El Gateway solo tiene la llave pública:
-/// puede comprobar una firma, pero no fabricar tokens.
+/// Sección "Jwt": lo necesario para VERIFICAR tokens. Gateway, Control y Carga Masiva solo tienen la llave pública:
+/// pueden comprobar una firma, pero no fabricar tokens (eso solo lo hace Auth con la privada).
 /// </summary>
-internal sealed class JwtOptions
+public sealed class JwtVerificacionOptions
 {
     public const string Seccion = "Jwt";
 
