@@ -14,6 +14,7 @@
   </Folder>
   <Folder Name="/src/CargaMasiva/">
     <Project Path="src/CargaMasiva/CargaMasiva.Domain/CargaMasiva.Domain.csproj" />
+    <Project Path="src/CargaMasiva/CargaMasiva.Infrastructure/CargaMasiva.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/Control/">
     <Project Path="src/Control/Control.Api/Control.Api.csproj" />
