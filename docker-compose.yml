@@ -109,6 +109,36 @@ services:
       seaweedfs:
         condition: service_healthy
 
+  carga-masiva:
+    build:
+      context: .
+      dockerfile: src/CargaMasiva/CargaMasiva.Api/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Carga: Host=postgres;Port=5432;Database=reto;Username=carga_svc;Password=${CARGA_DB_PASSWORD};Gss Encryption Mode=Disable
+      Jwt__RutaLlavePublica: /run/secrets/jwt-publica.pem
+      SeaweedFs__UrlFiler: http://seaweedfs:8888
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Usuario: ${RABBITMQ_DEFAULT_USER}
+      RabbitMq__Password: ${RABBITMQ_DEFAULT_PASS}
+      ForwardedHeaders__RedesConfiables__0: 172.30.0.0/16
+    # Sin puerto publicado en el host: se llega por el Gateway. Así se puede escalar:
+    #   docker compose up -d --scale carga-masiva=3
+    expose:
+      - "8080"
+    volumes:
+      - ./secrets/jwt-publica.pem:/run/secrets/jwt-publica.pem:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_healthy
+      # El procedimiento de transición lo crea la migración de Control.
+      control:
+        condition: service_started
+
   gateway:
     build:
       context: .
@@ -124,6 +154,7 @@ services:
     depends_on:
       - auth
       - control
+      - carga-masiva
 
 volumes:
   postgres_data:

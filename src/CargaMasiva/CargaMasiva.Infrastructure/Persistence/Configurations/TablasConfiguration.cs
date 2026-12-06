@@ -74,5 +74,6 @@ internal sealed class ResumenCargaConfiguration : IEntityTypeConfiguration<Resum
         builder.ToTable("resumen_carga");
         builder.HasKey(r => r.IdCarga);
         builder.Property(r => r.IdCarga).ValueGeneratedNever();
+        builder.Property(r => r.Usuario).HasMaxLength(254).IsRequired();
     }
 }

@@ -80,7 +80,7 @@ internal sealed class FakeStaging : IStagingFilas, IConsolidador
 
     public bool Consolidada { get; private set; }
 
-    public Task GuardarAsync(long idCarga, IReadOnlyList<ProductoFila> validas, IReadOnlyList<ResultadoFila.Invalida> invalidas, int vacias, CancellationToken cancellationToken)
+    public Task GuardarAsync(long idCarga, string usuario, IReadOnlyList<ProductoFila> validas, IReadOnlyList<ResultadoFila.Invalida> invalidas, int vacias, CancellationToken cancellationToken)
     {
         Validas.AddRange(validas);
         Invalidas.AddRange(invalidas);
@@ -88,7 +88,7 @@ internal sealed class FakeStaging : IStagingFilas, IConsolidador
         return Task.CompletedTask;
     }
 
-    public Task GuardarAuditoriaAsync(long idCarga, int validas, IReadOnlyList<ResultadoFila.Invalida> invalidas, int vacias, CancellationToken cancellationToken)
+    public Task GuardarAuditoriaAsync(long idCarga, string usuario, int validas, IReadOnlyList<ResultadoFila.Invalida> invalidas, int vacias, CancellationToken cancellationToken)
     {
         SoloAuditoria = true;
         Invalidas.AddRange(invalidas);

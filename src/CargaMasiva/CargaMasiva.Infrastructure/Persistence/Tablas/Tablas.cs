@@ -74,6 +74,9 @@ internal sealed class ResumenCarga
 {
     public long IdCarga { get; set; }
 
+    /// <summary>Dueño de la carga (viene en el mensaje). Las consultas solo muestran cargas propias.</summary>
+    public string Usuario { get; set; } = string.Empty;
+
     public int Leidas { get; set; }
 
     public int Validas { get; set; }

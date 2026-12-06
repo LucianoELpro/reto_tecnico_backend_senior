@@ -56,7 +56,7 @@ public sealed class ProcesarCargaCommandHandler(
         var resultadoReserva = await reserva.ReservarAsync(command.IdCarga, periodos, cancellationToken).ConfigureAwait(false);
         if (resultadoReserva is not ResultadoReserva.Reservado)
         {
-            await staging.GuardarAuditoriaAsync(command.IdCarga, lectura.Validas.Count, lectura.Invalidas, lectura.Vacias, cancellationToken)
+            await staging.GuardarAuditoriaAsync(command.IdCarga, command.Usuario, lectura.Validas.Count, lectura.Invalidas, lectura.Vacias, cancellationToken)
                 .ConfigureAwait(false);
             var (resultado, motivo) = resultadoReserva == ResultadoReserva.Rechazada
                 ? (ResultadoProceso.Rechazada, $"Algún periodo ya fue cargado antes: {string.Join(", ", periodos)}.")
@@ -65,7 +65,7 @@ public sealed class ProcesarCargaCommandHandler(
         }
 
         // 5 y 6. Staging y consolidación (operación por conjuntos en la base de datos).
-        await staging.GuardarAsync(command.IdCarga, lectura.Validas, lectura.Invalidas, lectura.Vacias, cancellationToken).ConfigureAwait(false);
+        await staging.GuardarAsync(command.IdCarga, command.Usuario, lectura.Validas, lectura.Invalidas, lectura.Vacias, cancellationToken).ConfigureAwait(false);
         var consolidacion = await consolidador.ConsolidarAsync(command.IdCarga, cancellationToken).ConfigureAwait(false);
         var detalle = string.Create(
             CultureInfo.InvariantCulture,

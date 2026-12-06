@@ -245,6 +245,12 @@ namespace CargaMasiva.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("leidas");
 
+                    b.Property<string>("Usuario")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasColumnName("usuario");
+
                     b.Property<int>("Vacias")
                         .HasColumnType("integer")
                         .HasColumnName("vacias");

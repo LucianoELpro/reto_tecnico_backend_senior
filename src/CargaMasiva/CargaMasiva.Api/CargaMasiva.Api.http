@@ -1,0 +1,31 @@
+# Resultado de una carga, A TRAVÉS DEL GATEWAY (puerto 5000).
+# Primero sube un archivo con Control.Api.http y copia aquí su idCarga.
+# La contraseña sale de {{passwordCargador}} en http-client.env.json.user (raíz del repo, no se sube).
+@gateway = http://localhost:5000
+@idCarga = 1
+
+### 1. Login como cargador
+# @name login
+POST {{gateway}}/auth/login
+Content-Type: application/json
+
+{
+  "correo": "cargador@reto.local",
+  "password": "{{passwordCargador}}"
+}
+
+### 2. Estado de la carga (Control): Pendiente → EnProceso → Cargado → Finalizado → Notificado
+GET {{gateway}}/cargas/{{idCarga}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### 3. Resumen: leídas, válidas, inválidas, vacías, insertadas y existentes
+GET {{gateway}}/cargas/{{idCarga}}/resumen
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### 4. Productos insertados (paginado)
+GET {{gateway}}/cargas/{{idCarga}}/registros?pagina=1&tamano=20
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### 5. Filas que no entraron, con su motivo y los datos crudos
+GET {{gateway}}/cargas/{{idCarga}}/fallidos?pagina=1&tamano=20
+Authorization: Bearer {{login.response.body.$.accessToken}}

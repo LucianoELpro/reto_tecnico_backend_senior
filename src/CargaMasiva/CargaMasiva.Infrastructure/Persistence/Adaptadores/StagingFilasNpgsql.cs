@@ -15,16 +15,17 @@ namespace CargaMasiva.Infrastructure.Persistence.Adaptadores;
 internal sealed class StagingFilasNpgsql(NpgsqlDataSource dataSource) : IStagingFilas
 {
     public Task GuardarAsync(
-        long idCarga, IReadOnlyList<ProductoFila> validas, IReadOnlyList<ResultadoFila.Invalida> invalidas, int vacias, CancellationToken cancellationToken) =>
-        EscribirAsync(idCarga, validas, validas.Count, invalidas, vacias, consolidada: false, cancellationToken);
+        long idCarga, string usuario, IReadOnlyList<ProductoFila> validas, IReadOnlyList<ResultadoFila.Invalida> invalidas, int vacias, CancellationToken cancellationToken) =>
+        EscribirAsync(idCarga, usuario, validas, validas.Count, invalidas, vacias, consolidada: false, cancellationToken);
 
     public Task GuardarAuditoriaAsync(
-        long idCarga, int validas, IReadOnlyList<ResultadoFila.Invalida> invalidas, int vacias, CancellationToken cancellationToken) =>
+        long idCarga, string usuario, int validas, IReadOnlyList<ResultadoFila.Invalida> invalidas, int vacias, CancellationToken cancellationToken) =>
         // Sin filas en staging y con totales 0/0: la carga queda "consolidada" sin insertar nada.
-        EscribirAsync(idCarga, [], validas, invalidas, vacias, consolidada: true, cancellationToken);
+        EscribirAsync(idCarga, usuario, [], validas, invalidas, vacias, consolidada: true, cancellationToken);
 
     private async Task EscribirAsync(
         long idCarga,
+        string usuario,
         IReadOnlyList<ProductoFila> staging,
         int validas,
         IReadOnlyList<ResultadoFila.Invalida> invalidas,
@@ -61,12 +62,13 @@ internal sealed class StagingFilasNpgsql(NpgsqlDataSource dataSource) : IStaging
 
                 await conexion.ExecuteAsync(new CommandDefinition(
                     """
-                    INSERT INTO carga.resumen_carga (id_carga, leidas, validas, invalidas, vacias, insertadas, existentes)
-                    VALUES (@idCarga, @leidas, @validas, @invalidas, @vacias, @insertadas, @existentes)
+                    INSERT INTO carga.resumen_carga (id_carga, usuario, leidas, validas, invalidas, vacias, insertadas, existentes)
+                    VALUES (@idCarga, @usuario, @leidas, @validas, @invalidas, @vacias, @insertadas, @existentes)
                     """,
                     new
                     {
                         idCarga,
+                        usuario,
                         leidas = validas + invalidas.Count + vacias,
                         validas,
                         invalidas = invalidas.Count,

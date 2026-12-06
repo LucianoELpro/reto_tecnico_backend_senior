@@ -9,6 +9,7 @@ using CargaMasiva.Application.Common;
 using CargaMasiva.Infrastructure.Excel;
 using CargaMasiva.Infrastructure.Persistence;
 using CargaMasiva.Infrastructure.Persistence.Adaptadores;
+using CargaMasiva.Infrastructure.Persistence.Lectura;
 using CargaMasiva.Infrastructure.Storage;
 using CargaMasiva.Infrastructure.Trazabilidad;
 using Microsoft.Extensions.Configuration;
@@ -33,6 +34,7 @@ public static class CargaMasivaInfrastructureExtensions
         services.AddScoped<IConsolidador, ConsolidadorDapper>();
         services.AddScoped<IPublicadorFinalizacion, PublicadorFinalizacionOutbox>();
         services.AddScoped<ITrazabilidadCarga, TrazabilidadCargaDapper>();
+        services.AddScoped<ILecturaCarga, LecturaCargaDapper>();
         services.AddSingleton<ILectorExcel, ExcelDataReaderLector>();
 
         services.AddOptions<SeaweedFsOptions>()
