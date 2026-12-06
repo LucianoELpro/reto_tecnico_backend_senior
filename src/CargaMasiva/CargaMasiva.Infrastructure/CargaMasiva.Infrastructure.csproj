@@ -2,13 +2,14 @@
 
   <ItemGroup>
     <PackageReference Include="EFCore.NamingConventions" />
+    <PackageReference Include="ExcelDataReader" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <!-- Solo para `dotnet ef migrations add`; no viaja a producción. -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\CargaMasiva.Domain\CargaMasiva.Domain.csproj" />
+    <ProjectReference Include="..\CargaMasiva.Application\CargaMasiva.Application.csproj" />
     <ProjectReference Include="..\..\BuildingBlocks\BuildingBlocks.Persistence\BuildingBlocks.Persistence.csproj" />
   </ItemGroup>
 

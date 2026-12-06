@@ -13,6 +13,7 @@
     <Project Path="src/BuildingBlocks/BuildingBlocks.Web/BuildingBlocks.Web.csproj" />
   </Folder>
   <Folder Name="/src/CargaMasiva/">
+    <Project Path="src/CargaMasiva/CargaMasiva.Application/CargaMasiva.Application.csproj" />
     <Project Path="src/CargaMasiva/CargaMasiva.Domain/CargaMasiva.Domain.csproj" />
     <Project Path="src/CargaMasiva/CargaMasiva.Infrastructure/CargaMasiva.Infrastructure.csproj" />
   </Folder>
