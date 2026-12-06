@@ -1,0 +1,203 @@
+/* Paleta sobria de herramienta de trabajo: fondo blanco, tinta casi negra, un azul de acción. */
+:root {
+  color-scheme: light;
+  --fondo: #f6f7f9;
+  --superficie: #ffffff;
+  --tinta: #1b1f24;
+  --tenue: #5b6470;
+  --borde: #d9dee5;
+  --accion: #0b57d0;
+  --accion-oscura: #0842a0;
+  --ok: #1a7f37;
+  --aviso: #9a6700;
+  --error: #cf222e;
+  --morado: #8250df;
+  --radio: 8px;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--tinta);
+  background: var(--fondo);
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+body {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.6rem;
+  line-height: 1.15;
+  margin: 0 0 4px;
+}
+
+h2 {
+  font-size: 1.1rem;
+  margin: 0 0 12px;
+}
+
+a {
+  color: var(--accion);
+}
+
+.contenedor {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.subtitulo {
+  color: var(--tenue);
+  margin: 0 0 20px;
+}
+
+.tarjeta {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 20px;
+}
+
+.pila {
+  display: grid;
+  gap: 16px;
+}
+
+/* ---------- Cabecera ---------- */
+.cabecera {
+  background: var(--superficie);
+  border-bottom: 1px solid var(--borde);
+}
+
+.cabecera .contenedor {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.marca {
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--tinta);
+}
+
+.navegacion {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+}
+
+.navegacion a {
+  text-decoration: none;
+  color: var(--tenue);
+  padding: 6px 12px;
+  border-radius: 6px;
+}
+
+.navegacion a.active {
+  color: var(--accion);
+  background: #e8f0fe;
+}
+
+.usuario {
+  color: var(--tenue);
+  font-size: 0.9rem;
+}
+
+/* ---------- Formularios y botones ---------- */
+label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+}
+
+input[type='email'],
+input[type='password'] {
+  font: inherit;
+  font-size: 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+}
+
+input:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accion);
+  outline-offset: 2px;
+}
+
+.boton {
+  font: inherit;
+  font-weight: 600;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: 1px solid var(--accion);
+  background: var(--accion);
+  color: #fff;
+  cursor: pointer;
+}
+
+.boton:hover:not(:disabled) {
+  background: var(--accion-oscura);
+}
+
+.boton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.boton.secundario {
+  background: transparent;
+  color: var(--accion);
+}
+
+.mensaje-error {
+  color: var(--error);
+  background: #ffebe9;
+  border: 1px solid #ffcecb;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin: 0;
+}
+
+.mensaje-ok {
+  color: var(--ok);
+  background: #dafbe1;
+  border: 1px solid #aceebb;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin: 0;
+}
+
+/* ---------- Login ---------- */
+.pantalla-login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.pantalla-login .tarjeta {
+  width: min(400px, 100%);
+}
+
+.pantalla-login form {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.cargando {
+  color: var(--tenue);
+  padding: 32px;
+  text-align: center;
+}
