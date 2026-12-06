@@ -12,6 +12,9 @@
     <Project Path="src/BuildingBlocks/BuildingBlocks.Persistence/BuildingBlocks.Persistence.csproj" />
     <Project Path="src/BuildingBlocks/BuildingBlocks.Web/BuildingBlocks.Web.csproj" />
   </Folder>
+  <Folder Name="/src/CargaMasiva/">
+    <Project Path="src/CargaMasiva/CargaMasiva.Domain/CargaMasiva.Domain.csproj" />
+  </Folder>
   <Folder Name="/src/Control/">
     <Project Path="src/Control/Control.Api/Control.Api.csproj" />
     <Project Path="src/Control/Control.Application/Control.Application.csproj" />
@@ -24,6 +27,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/Auth.Tests/Auth.Tests.csproj" />
     <Project Path="tests/BuildingBlocks.Tests/BuildingBlocks.Tests.csproj" />
+    <Project Path="tests/CargaMasiva.Tests/CargaMasiva.Tests.csproj" />
     <Project Path="tests/Control.Tests/Control.Tests.csproj" />
     <Project Path="tests/Gateway.Tests/Gateway.Tests.csproj" />
     <Project Path="tests/TestSupport/TestSupport.csproj" />
