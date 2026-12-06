@@ -29,6 +29,9 @@ function mensajeDe(status: number, p: Problema): string {
 // - refresh token: en sessionStorage, para recuperar la sesión al recargar. Se borra al cerrar
 //   la pestaña y Auth lo rota en cada uso (si lo roban y lo usan, se revoca toda la sesión).
 // ---------------------------------------------------------------------------------------------
+// La API va bajo /api: así no choca con las rutas de las pantallas (/cargas/5 es una pantalla y también un endpoint).
+// nginx (Docker) y Vite (desarrollo) quitan el prefijo y reenvían al Gateway.
+const BASE = '/api'
 const CLAVE_REFRESH = 'reto.refresh'
 let accessToken: string | null = null
 let renovando: Promise<boolean> | null = null
@@ -72,7 +75,7 @@ export function renovarSesion(): Promise<boolean> {
     if (!refreshToken) {
       return false
     }
-    const respuesta = await fetch('/auth/refresh', {
+    const respuesta = await fetch(`${BASE}/auth/refresh`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refreshToken }),
@@ -99,7 +102,7 @@ export async function api<T>(ruta: string, opciones: RequestInit = {}, reintento
     headers.set('Authorization', `Bearer ${accessToken}`)
   }
 
-  const respuesta = await fetch(ruta, { ...opciones, headers })
+  const respuesta = await fetch(BASE + ruta, { ...opciones, headers })
 
   if (respuesta.status === 401 && reintento) {
     if (await renovarSesion()) {
@@ -117,7 +120,7 @@ export async function api<T>(ruta: string, opciones: RequestInit = {}, reintento
 
 /** Login sin token previo. */
 export async function iniciarSesion(correo: string, password: string): Promise<Tokens> {
-  const respuesta = await fetch('/auth/login', {
+  const respuesta = await fetch(`${BASE}/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ correo, password }),

@@ -1,17 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { alPerderSesion, borrarTokens, hayRefresh, iniciarSesion, renovarSesion, tokenActual } from '../api/cliente'
+import { SesionContext, type Sesion } from './sesion'
 import { leerUsuario, type Usuario } from './token'
-
-interface Sesion {
-  usuario: Usuario | null
-  /** true mientras se intenta recuperar la sesión al recargar la página. */
-  cargando: boolean
-  puedeSubir: boolean
-  entrar: (correo: string, password: string) => Promise<void>
-  salir: () => void
-}
-
-const AuthContext = createContext<Sesion | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [usuario, setUsuario] = useState<Usuario | null>(null)
@@ -52,13 +42,5 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [usuario, cargando, entrar, salir],
   )
 
-  return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>
-}
-
-export function useAuth(): Sesion {
-  const sesion = useContext(AuthContext)
-  if (!sesion) {
-    throw new Error('useAuth debe usarse dentro de <AuthProvider>.')
-  }
-  return sesion
+  return <SesionContext.Provider value={valor}>{children}</SesionContext.Provider>
 }

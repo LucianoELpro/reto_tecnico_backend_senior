@@ -72,8 +72,9 @@ services:
       Semilla__Habilitada: "true"
       Semilla__PasswordCargador: ${SEMILLA_PASSWORD_CARGADOR}
       Semilla__PasswordLector: ${SEMILLA_PASSWORD_LECTOR}
-      # El Gateway vive en esta red: solo de ella se acepta X-Forwarded-For (IP real del cliente).
-      ForwardedHeaders__RedesConfiables__0: 172.30.0.0/16
+      # Solo se acepta X-Forwarded-For (IP real del cliente) si la petición viene del Gateway (IP fija).
+      # Quien llegue por otro lado (p. ej. el puerto 5001 desde el host) no puede inventarse una IP.
+      ForwardedHeaders__RedesConfiables__0: 172.30.255.10/32
     ports:
       - "5001:8080"
     volumes:
@@ -95,7 +96,7 @@ services:
       RabbitMq__Host: rabbitmq
       RabbitMq__Usuario: ${RABBITMQ_DEFAULT_USER}
       RabbitMq__Password: ${RABBITMQ_DEFAULT_PASS}
-      ForwardedHeaders__RedesConfiables__0: 172.30.0.0/16
+      ForwardedHeaders__RedesConfiables__0: 172.30.255.10/32
     ports:
       - "5002:8080"
     volumes:
@@ -121,7 +122,7 @@ services:
       RabbitMq__Host: rabbitmq
       RabbitMq__Usuario: ${RABBITMQ_DEFAULT_USER}
       RabbitMq__Password: ${RABBITMQ_DEFAULT_PASS}
-      ForwardedHeaders__RedesConfiables__0: 172.30.0.0/16
+      ForwardedHeaders__RedesConfiables__0: 172.30.255.10/32
     # Sin puerto publicado en el host: se llega por el Gateway. Así se puede escalar:
     #   docker compose up -d --scale carga-masiva=3
     expose:
@@ -169,6 +170,11 @@ services:
       dockerfile: src/Gateway/Gateway.Api/Dockerfile
     environment:
       Jwt__RutaLlavePublica: /run/secrets/jwt-publica.pem
+      # Delante del Gateway solo está la web (nginx, IP fija): solo a ella se le cree X-Forwarded-For.
+      ForwardedHeaders__RedesConfiables__0: 172.30.255.20/32
+    networks:
+      default:
+        ipv4_address: 172.30.255.10
     ports:
       # Puerta única para el cliente. (El 8080 del host suele estar ocupado en Windows.)
       - "5000:8080"
@@ -180,6 +186,18 @@ services:
       - control
       - carga-masiva
 
+  web:
+    build:
+      context: ./web
+    networks:
+      default:
+        ipv4_address: 172.30.255.20
+    ports:
+      # Cliente React servido por nginx; reenvía /api/* al Gateway.
+      - "3000:8080"
+    depends_on:
+      - gateway
+
 volumes:
   postgres_data:
   rabbitmq_data:
@@ -187,7 +205,8 @@ volumes:
 
 networks:
   default:
-    # Red fija para poder declarar al Gateway como proxy confiable (ForwardedHeaders).
+    # Red fija: el Gateway (172.30.255.10) y la web (172.30.255.20) tienen IP conocida para declararlos
+    # como proxies confiables (ForwardedHeaders). Docker reparte las demás IPs desde el inicio del rango.
     ipam:
       config:
         - subnet: 172.30.0.0/16
