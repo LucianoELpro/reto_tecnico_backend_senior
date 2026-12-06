@@ -480,3 +480,7 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Documentos de trabajo personales (solo en local)
+docs/plan-desarrollo.md
+docs/spec-reto-tecnico.md

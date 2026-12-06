@@ -69,6 +69,17 @@ public sealed class RefreshCommandHandlerTests
     }
 
     [Fact]
+    public async Task Refresh_OtraPeticionRotoPrimero_DevuelveUnauthorized()
+    {
+        var login = await IniciarSesionAsync();
+        _uow.SimularConflicto = true;
+
+        var result = await _refresh.HandleAsync(new RefreshCommand(login.RefreshToken), Ct);
+
+        result.Error.ShouldBe(AuthErrors.RefreshInvalido);
+    }
+
+    [Fact]
     public async Task Refresh_TokenDesconocido_DevuelveUnauthorized()
     {
         var result = await _refresh.HandleAsync(new RefreshCommand("inventado"), Ct);

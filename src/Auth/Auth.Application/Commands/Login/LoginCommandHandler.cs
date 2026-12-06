@@ -2,6 +2,7 @@ using Auth.Application.Abstractions.Persistence;
 using Auth.Application.Abstractions.Security;
 using Auth.Application.Common;
 using Auth.Domain.RefreshTokens;
+using Auth.Domain.Usuarios;
 using BuildingBlocks.Application.Abstractions.Cqrs;
 using BuildingBlocks.Application.Results;
 
@@ -20,7 +21,9 @@ public sealed class LoginCommandHandler(
     {
         ArgumentNullException.ThrowIfNull(command);
 
-        var usuario = await usuarios.ObtenerPorCorreoAsync(command.Correo.Trim(), cancellationToken).ConfigureAwait(false);
+        var usuario = await usuarios
+            .ObtenerPorCorreoAsync(Usuario.NormalizarCorreo(command.Correo), cancellationToken)
+            .ConfigureAwait(false);
 
         // Se verifica aunque el usuario no exista (tiempo constante).
         if (!passwordVerifier.Verificar(usuario, command.Password) || usuario is null)

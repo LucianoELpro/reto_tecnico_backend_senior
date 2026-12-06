@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Reflection;
 using BuildingBlocks.Application.Abstractions.Cqrs;
 using BuildingBlocks.Application.Cqrs;
@@ -16,6 +17,9 @@ public static class CqrsServiceCollectionExtensions
     /// </summary>
     public static IServiceCollection AddCqrs(this IServiceCollection services, Assembly assembly)
     {
+        // Mensajes de validación en español para todos los servicios.
+        ValidatorOptions.Global.LanguageManager.Culture = CultureInfo.GetCultureInfo("es");
+
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddScoped<IDispatcher, Dispatcher>();
 

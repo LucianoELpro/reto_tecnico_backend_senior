@@ -10,7 +10,9 @@ services:
       CARGA_DB_PASSWORD: ${CARGA_DB_PASSWORD}
       NOTIFICACION_DB_PASSWORD: ${NOTIFICACION_DB_PASSWORD}
     ports:
-      - "5432:5432"
+      # 5433 en el host: el 5432 suele estar ocupado por un PostgreSQL instalado en la máquina.
+      # Dentro de Docker los servicios siguen usando postgres:5432.
+      - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./db/init:/docker-entrypoint-initdb.d:ro
@@ -56,6 +58,28 @@ services:
     ports:
       - "1025:1025"
       - "8025:8025"
+
+  auth:
+    build:
+      context: .
+      dockerfile: src/Auth/Auth.Api/Dockerfile
+    environment:
+      # Entorno local de demostración: habilita la interfaz Scalar en /scalar/v1.
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Auth: Host=postgres;Port=5432;Database=reto;Username=auth_svc;Password=${AUTH_DB_PASSWORD};Gss Encryption Mode=Disable
+      Jwt__RutaLlavePrivada: /run/secrets/jwt-privada.pem
+      # Usuarios de demostración: contraseñas desde .env, nunca en el código.
+      Semilla__Habilitada: "true"
+      Semilla__PasswordCargador: ${SEMILLA_PASSWORD_CARGADOR}
+      Semilla__PasswordLector: ${SEMILLA_PASSWORD_LECTOR}
+    ports:
+      - "5001:8080"
+    volumes:
+      # Solo lectura: el contenedor puede usar la llave, pero no modificarla.
+      - ./secrets/jwt-privada.pem:/run/secrets/jwt-privada.pem:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
   postgres_data:

@@ -29,6 +29,12 @@ Piezas **técnicas** compartidas por todos los microservicios. Cero lógica de n
 | `Results` | `ToHttpResult()`: `Result` → 200/400/401/403/404/409/503 |
 | `DependencyInjection` | `AddBuildingBlocksWeb()`, `UseBuildingBlocks()`, `AddSerilogJson()` |
 
+## BuildingBlocks.Persistence (EF Core relacional)
+
+| Carpeta | Qué contiene |
+|---|---|
+| `Migrations` | `MigrarConCandadoAsync()`: migra al arrancar con `pg_advisory_lock`, una sola réplica a la vez |
+
 ## Uso en un servicio
 
 ```csharp

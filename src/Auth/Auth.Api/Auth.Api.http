@@ -1,0 +1,82 @@
+# Prueba en vivo de Auth. En Visual Studio: clic en "Enviar solicitud" sobre cada bloque, en orden.
+# Funciona igual con la API en VS (F5) o en Docker: ambos escuchan en el 5001.
+@host = http://localhost:5001
+# La contraseña del usuario demo sale de la variable {{passwordCargador}}: defínela en
+# http-client.env.json.user (no se sube al repo) con el mismo valor de SEMILLA_PASSWORD_CARGADOR de tu .env
+
+### 1. Login correcto → 200 con accessToken y refreshToken
+# @name login
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "correo": "cargador@reto.local",
+  "password": "{{passwordCargador}}"
+}
+
+### 2. Refresh con el token del login → 200 con un par NUEVO (el del login queda rotado)
+# @name refresh
+POST {{host}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{login.response.body.$.refreshToken}}"
+}
+
+### 3. ROBO: reutilizar el refresh del login (ya rotado) → 401 y se revoca toda la familia
+POST {{host}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{login.response.body.$.refreshToken}}"
+}
+
+### 4. El refresh legítimo del paso 2 también cayó con la familia → 401
+POST {{host}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refresh.response.body.$.refreshToken}}"
+}
+
+### 5. Contraseña incorrecta → 401 "auth.credenciales_invalidas"
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "correo": "cargador@reto.local",
+  "password": "otra"
+}
+
+### 6. Correo inexistente → el MISMO 401 que el paso 5 (no revela si el correo existe)
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "correo": "nadie@reto.local",
+  "password": "{{passwordCargador}}"
+}
+
+### 7. Datos inválidos → 400 con el error de cada campo (lo frena el decorador de validación)
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "correo": "no-es-correo",
+  "password": ""
+}
+
+### 8. Mayúsculas y espacios en el correo → 200 (se normaliza)
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "correo": "  Cargador@Reto.LOCAL ",
+  "password": "{{passwordCargador}}"
+}
+
+### 9. Salud: proceso vivo → 200 Healthy
+GET {{host}}/health/live
+
+### 10. Salud: listo (con PostgreSQL) → 200 Healthy, o 503 si la base no responde
+GET {{host}}/health/ready

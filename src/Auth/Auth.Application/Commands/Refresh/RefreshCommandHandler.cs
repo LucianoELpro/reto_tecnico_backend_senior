@@ -49,7 +49,15 @@ public sealed class RefreshCommandHandler(
         refreshTokens.Agregar(actual.Rotar(tokenGenerator.Hashear(nuevoRefresh), ahora));
         var acceso = tokenGenerator.GenerarAcceso(usuario);
 
-        await unitOfWork.GuardarAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await unitOfWork.GuardarAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (ConcurrencyConflictException)
+        {
+            // Dos peticiones rotaron el mismo token a la vez (p. ej. dos pestañas): gana la primera.
+            return AuthErrors.RefreshInvalido;
+        }
 
         return Result<TokenResponse>.Success(new TokenResponse(acceso.Valor, nuevoRefresh, acceso.ExpiraEn));
     }
