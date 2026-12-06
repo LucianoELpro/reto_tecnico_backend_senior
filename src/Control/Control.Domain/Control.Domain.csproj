@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- El dominio no depende de nada: ni de EF, ni de ASP.NET, ni de BuildingBlocks. -->
+
+</Project>
