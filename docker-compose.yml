@@ -139,6 +139,30 @@ services:
       control:
         condition: service_started
 
+  notificaciones:
+    build:
+      context: .
+      dockerfile: src/Notificaciones/Notificaciones.Worker/Dockerfile
+    environment:
+      ConnectionStrings__Notificaciones: Host=postgres;Port=5432;Database=reto;Username=notificacion_svc;Password=${NOTIFICACION_DB_PASSWORD};Gss Encryption Mode=Disable
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Usuario: ${RABBITMQ_DEFAULT_USER}
+      RabbitMq__Password: ${RABBITMQ_DEFAULT_PASS}
+      # Mailpit: SMTP falso que atrapa los correos y los muestra en http://localhost:8025
+      Smtp__Host: mailpit
+      Smtp__Puerto: "1025"
+      Smtp__UsarTls: "false"
+      Smtp__Remitente: no-responder@reto.local
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+      control:
+        condition: service_started
+
   gateway:
     build:
       context: .

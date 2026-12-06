@@ -30,6 +30,8 @@
   <Folder Name="/src/Notificaciones/">
     <Project Path="src/Notificaciones/Notificaciones.Application/Notificaciones.Application.csproj" />
     <Project Path="src/Notificaciones/Notificaciones.Domain/Notificaciones.Domain.csproj" />
+    <Project Path="src/Notificaciones/Notificaciones.Infrastructure/Notificaciones.Infrastructure.csproj" />
+    <Project Path="src/Notificaciones/Notificaciones.Worker/Notificaciones.Worker.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Auth.Tests/Auth.Tests.csproj" />
