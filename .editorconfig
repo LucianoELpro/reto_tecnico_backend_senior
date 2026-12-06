@@ -19,3 +19,7 @@ dotnet_diagnostic.CA1707.severity = none
 [tests/**.cs]
 # En pruebas no hace falta ConfigureAwait.
 dotnet_diagnostic.CA2007.severity = none
+
+[**/Migrations/*.cs]
+# Las genera `dotnet ef`: no se revisan con las reglas del analizador.
+generated_code = true
