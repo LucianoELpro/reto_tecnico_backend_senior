@@ -59,7 +59,14 @@ internal sealed partial class RabbitMqConsumerService<T, TContext>(
 #pragma warning restore CA1031
             {
                 LogSinConexion(logger, ex, cola);
-                await Task.Delay(TimeSpan.FromSeconds(5), timeProvider, stoppingToken).ConfigureAwait(false);
+                try
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(5), timeProvider, stoppingToken).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
             }
         }
     }

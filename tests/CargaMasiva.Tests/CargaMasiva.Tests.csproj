@@ -6,6 +6,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="ClosedXML" />
     <PackageReference Include="Dapper" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
@@ -22,6 +26,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\CargaMasiva\CargaMasiva.Application\CargaMasiva.Application.csproj" />
     <ProjectReference Include="..\..\src\CargaMasiva\CargaMasiva.Infrastructure\CargaMasiva.Infrastructure.csproj" />
+    <!-- Solo para migrar el esquema "control" (procedimiento de transición) en las pruebas de integración. -->
+    <ProjectReference Include="..\..\src\Control\Control.Infrastructure\Control.Infrastructure.csproj" />
     <ProjectReference Include="..\TestSupport\TestSupport.csproj" />
   </ItemGroup>
 

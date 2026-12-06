@@ -46,7 +46,14 @@ internal sealed partial class OutboxPublisherService<TContext>(
                 LogFallo(logger, ex);
             }
 
-            await Task.Delay(options.Value.Intervalo, timeProvider, stoppingToken).ConfigureAwait(false);
+            try
+            {
+                await Task.Delay(options.Value.Intervalo, timeProvider, stoppingToken).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
         }
     }
 
