@@ -1,0 +1,383 @@
+{
+  "info": {
+    "name": "Reto Técnico - Carga masiva",
+    "description": "Todas las peticiones van al Gateway ({{baseUrl}}). Antes de ejecutar: elige el entorno 'Reto - local' y escribe passwordCargador y passwordLector (los mismos valores de SEMILLA_PASSWORD_* de tu .env). En el Collection Runner, la carpeta de trabajo de Postman debe ser la raíz del repositorio para encontrar samples/.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Login cargador → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 con tokens', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.accessToken).to.be.a('string');",
+                  "  pm.expect(r.refreshToken).to.be.a('string');",
+                  "  pm.environment.set('accessToken', r.accessToken);",
+                  "  pm.environment.set('refreshToken', r.refreshToken);",
+                  "});",
+                  "pm.test('Devuelve X-Correlation-Id', () => pm.response.to.have.header('X-Correlation-Id'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"correo\": \"{{correoCargador}}\",\n  \"password\": \"{{passwordCargador}}\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Login con contraseña incorrecta → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 sin revelar si el correo existe', () => {",
+                  "  pm.response.to.have.status(401);",
+                  "  pm.expect(pm.response.json().detail).to.eql('Correo o contraseña incorrectos.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"correo\": \"{{correoCargador}}\",\n  \"password\": \"incorrecta\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Login con datos inválidos → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 con errores por campo', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "  pm.expect(pm.response.json().errors).to.be.an('object');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"correo\": \"no-es-un-correo\",\n  \"password\": \"\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Refresh → 200 (rota el token)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": { "type": "text/javascript", "exec": ["pm.environment.set('refreshAnterior', pm.environment.get('refreshToken'));"] }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 con un refresh token nuevo', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.refreshToken).to.not.eql(pm.environment.get('refreshAnterior'));",
+                  "  pm.environment.set('accessToken', r.accessToken);",
+                  "  pm.environment.set('refreshToken', r.refreshToken);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}" },
+            "url": "{{baseUrl}}/auth/refresh"
+          }
+        },
+        {
+          "name": "Refresh ya usado (robado) → 401 y revoca la sesión",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401: reutilizar un refresh rotado se trata como robo', () => pm.response.to.have.status(401));",
+                  "// La sesión quedó revocada: se vuelve a entrar para seguir con la colección.",
+                  "pm.sendRequest({",
+                  "  url: pm.environment.get('baseUrl') + '/auth/login',",
+                  "  method: 'POST',",
+                  "  header: { 'Content-Type': 'application/json' },",
+                  "  body: { mode: 'raw', raw: JSON.stringify({ correo: pm.environment.get('correoCargador'), password: pm.environment.get('passwordCargador') }) }",
+                  "}, (err, res) => {",
+                  "  pm.environment.set('accessToken', res.json().accessToken);",
+                  "  pm.environment.set('refreshToken', res.json().refreshToken);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshAnterior}}\"\n}" },
+            "url": "{{baseUrl}}/auth/refresh"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Cargas",
+      "item": [
+        {
+          "name": "Listar sin token → 401",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('401: lo corta el Gateway', () => pm.response.to.have.status(401));"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/cargas" }
+        },
+        {
+          "name": "Subir Excel → 202",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('202 con idCarga y Location', () => {",
+                  "  pm.response.to.have.status(202);",
+                  "  const id = pm.response.json().idCarga;",
+                  "  pm.expect(id).to.be.a('number');",
+                  "  pm.expect(pm.response.headers.get('Location')).to.eql('/cargas/' + id);",
+                  "  pm.environment.set('idCarga', id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "body": { "mode": "formdata", "formdata": [{ "key": "archivo", "type": "file", "src": "samples/carga_masiva_productos.xlsx" }] },
+            "url": "{{baseUrl}}/cargas"
+          }
+        },
+        {
+          "name": "Subir CSV → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 en ProblemDetails', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "body": { "mode": "formdata", "formdata": [{ "key": "archivo", "type": "file", "src": "samples/no-es-excel.csv" }] },
+            "url": "{{baseUrl}}/cargas"
+          }
+        },
+        {
+          "name": "Esperar a que termine la carga",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Consulta cada 2 s (hasta 30 veces) hasta que la carga llega a un estado final.",
+                  "const finales = ['Notificado', 'Rechazada', 'Bloqueada', 'Fallida'];",
+                  "const estado = pm.response.json().estado;",
+                  "const intentos = Number(pm.environment.get('intentosEspera') || 0);",
+                  "if (!finales.includes(estado) && intentos < 30) {",
+                  "  pm.environment.set('intentosEspera', intentos + 1);",
+                  "  setTimeout(() => {}, 2000);",
+                  "  pm.execution.setNextRequest('Esperar a que termine la carga');",
+                  "} else {",
+                  "  pm.environment.unset('intentosEspera');",
+                  "  pm.test('La carga llegó a un estado final: ' + estado, () => pm.expect(finales).to.include(estado));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/cargas/{{idCarga}}"
+          }
+        },
+        {
+          "name": "Obtener carga con historial → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 con historial de transiciones', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().historial.length).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/cargas/{{idCarga}}"
+          }
+        },
+        {
+          "name": "Listar cargas → 200",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 paginado', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().items).to.be.an('array'); });"] } }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/cargas?pagina=1&tamano=20"
+          }
+        },
+        {
+          "name": "Resumen → 200",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 con 200 filas leídas', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().leidas).to.eql(200); });"] } }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/cargas/{{idCarga}}/resumen"
+          }
+        },
+        {
+          "name": "Registros → 200",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 paginado', () => pm.response.to.have.status(200));"] } }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/cargas/{{idCarga}}/registros?pagina=1&tamano=20"
+          }
+        },
+        {
+          "name": "Fallidos → 200",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 paginado', () => pm.response.to.have.status(200));"] } }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/cargas/{{idCarga}}/fallidos?pagina=1&tamano=20"
+          }
+        },
+        {
+          "name": "Carga inexistente → 404",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('404', () => pm.response.to.have.status(404));"] } }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/cargas/999999999"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Permisos",
+      "item": [
+        {
+          "name": "Login lector → 200",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200', () => { pm.response.to.have.status(200); pm.environment.set('tokenLector', pm.response.json().accessToken); });"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"correo\": \"{{correoLector}}\",\n  \"password\": \"{{passwordLector}}\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Lector intenta subir → 403",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('403: sin el permiso cargas:crear', () => pm.response.to.have.status(403));"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenLector}}" }],
+            "body": { "mode": "formdata", "formdata": [{ "key": "archivo", "type": "file", "src": "samples/carga_masiva_productos.xlsx" }] },
+            "url": "{{baseUrl}}/cargas"
+          }
+        },
+        {
+          "name": "Lector ve la carga del cargador → 404",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('404: no se revela que existe', () => pm.response.to.have.status(404));"] } }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenLector}}" }],
+            "url": "{{baseUrl}}/cargas/{{idCarga}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Límite de peticiones (al final: bloquea el login 1 minuto)",
+      "item": [
+        {
+          "name": "Sexto login en un minuto → 429",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Se gastan los 5 logins permitidos por minuto para esta IP.",
+                  "for (let i = 0; i < 5; i++) {",
+                  "  pm.sendRequest({",
+                  "    url: pm.environment.get('baseUrl') + '/auth/login',",
+                  "    method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ correo: 'nadie@reto.local', password: 'x' }) }",
+                  "  });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('429 con Retry-After', () => {",
+                  "  pm.response.to.have.status(429);",
+                  "  pm.response.to.have.header('Retry-After');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"correo\": \"nadie@reto.local\",\n  \"password\": \"x\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        }
+      ]
+    }
+  ]
+}
