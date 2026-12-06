@@ -2,7 +2,7 @@
 # Funciona igual con la API en VS (F5) o en Docker: ambos escuchan en el 5001.
 @host = http://localhost:5001
 # La contraseña del usuario demo sale de la variable {{passwordCargador}}: defínela en
-# http-client.env.json.user (no se sube al repo) con el mismo valor de SEMILLA_PASSWORD_CARGADOR de tu .env
+# http-client.env.json.user (raíz del repo, no se sube) con el mismo valor de SEMILLA_PASSWORD_CARGADOR de tu .env
 
 ### 1. Login correcto → 200 con accessToken y refreshToken
 # @name login

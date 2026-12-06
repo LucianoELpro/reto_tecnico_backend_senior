@@ -72,6 +72,8 @@ services:
       Semilla__Habilitada: "true"
       Semilla__PasswordCargador: ${SEMILLA_PASSWORD_CARGADOR}
       Semilla__PasswordLector: ${SEMILLA_PASSWORD_LECTOR}
+      # El Gateway vive en esta red: solo de ella se acepta X-Forwarded-For (IP real del cliente).
+      ForwardedHeaders__RedesConfiables__0: 172.30.0.0/16
     ports:
       - "5001:8080"
     volumes:
@@ -81,7 +83,29 @@ services:
       postgres:
         condition: service_healthy
 
+  gateway:
+    build:
+      context: .
+      dockerfile: src/Gateway/Gateway.Api/Dockerfile
+    environment:
+      Jwt__RutaLlavePublica: /run/secrets/jwt-publica.pem
+    ports:
+      # Puerta única para el cliente. (El 8080 del host suele estar ocupado en Windows.)
+      - "5000:8080"
+    volumes:
+      # El Gateway solo tiene la llave PÚBLICA: verifica tokens, no puede fabricarlos.
+      - ./secrets/jwt-publica.pem:/run/secrets/jwt-publica.pem:ro
+    depends_on:
+      - auth
+
 volumes:
   postgres_data:
   rabbitmq_data:
   seaweedfs_data:
+
+networks:
+  default:
+    # Red fija para poder declarar al Gateway como proxy confiable (ForwardedHeaders).
+    ipam:
+      config:
+        - subnet: 172.30.0.0/16

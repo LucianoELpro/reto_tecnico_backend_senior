@@ -1,0 +1,37 @@
+# Prueba en vivo del Gateway. En Visual Studio: entorno "local" y "Enviar solicitud" en orden.
+# Todo entra por la puerta única (5000); el Gateway reenvía a Auth, Control o Carga Masiva.
+# La contraseña sale de {{passwordCargador}} (http-client.env.json.user en la raíz del repo, no se sube).
+@gateway = http://localhost:5000
+
+### 1. Login A TRAVÉS del Gateway → 200 (el Gateway lo reenvía a Auth)
+# @name login
+POST {{gateway}}/auth/login
+Content-Type: application/json
+
+{
+  "correo": "cargador@reto.local",
+  "password": "{{passwordCargador}}"
+}
+
+### 2. Ruta protegida SIN token → 401 (el Gateway la frena; Control ni se entera)
+GET {{gateway}}/cargas
+
+### 3. Token inventado → 401 (firma inválida: no lo emitió Auth)
+GET {{gateway}}/cargas
+Authorization: Bearer eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiIxIn0.firma-falsa
+
+### 4. Ruta protegida CON token → pasa el Gateway. Hoy 502: Control aún no existe (se construye en la fase 2)
+GET {{gateway}}/cargas
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### 5. Freno de login: ejecuta este bloque 6 veces seguidas → la 6.ª da 429 con cabecera Retry-After
+POST {{gateway}}/auth/login
+Content-Type: application/json
+
+{
+  "correo": "cargador@reto.local",
+  "password": "otra"
+}
+
+### 6. Salud del Gateway → 200
+GET {{gateway}}/health/live
