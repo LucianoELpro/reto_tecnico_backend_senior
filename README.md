@@ -97,7 +97,7 @@ Todos por el Gateway (`http://localhost:5000`). Errores en formato **ProblemDeta
 |---|---|---|---|
 | `POST /auth/login` | auth | no | `200` `{ accessToken, refreshToken, expiraEn }` · `401` · `429` |
 | `POST /auth/refresh` | auth | no | `200` (rota el refresh) · `401` (reutilizar uno rotado revoca la sesión) |
-| `POST /cargas` (multipart, campo `archivo`) | control | `cargas:crear` | `202` `{ idCarga }` + `Location` · `400` · `403` · `503` |
+| `POST /cargas` (multipart, campo `archivo`) | control | `cargas:crear` | `202` `{ idCarga }` + `Location` · `400` (no es Excel o pasa de 10 MB) · `403` · `413` (más de 12 MB) · `503` |
 | `GET /cargas?pagina=&tamano=` | control | sí | `200` historial paginado del usuario |
 | `GET /cargas/{id}` | control | sí | `200` estado e historial de transiciones · `404` |
 | `GET /cargas/{id}/resumen` | carga-masiva | sí | `200` leídas, válidas, inválidas, vacías, insertadas, existentes |
