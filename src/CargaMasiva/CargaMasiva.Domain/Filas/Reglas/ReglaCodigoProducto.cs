@@ -1,6 +1,5 @@
 namespace CargaMasiva.Domain.Filas.Reglas;
 
-/// <summary>El código es obligatorio y se guarda en mayúsculas: " p0117 " y "P0117" son el mismo producto.</summary>
 public sealed class ReglaCodigoProducto : IReglaFila
 {
     public const int LargoMaximo = 50;

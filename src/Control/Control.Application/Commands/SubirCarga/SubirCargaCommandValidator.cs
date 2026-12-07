@@ -24,7 +24,6 @@ public sealed class SubirCargaCommandValidator : AbstractValidator<SubirCargaCom
             .GreaterThan(0).WithMessage("El archivo está vacío.")
             .LessThanOrEqualTo(maximo).WithMessage($"El archivo supera el máximo de {maximo / 1_048_576} MB.");
 
-        // Solo si lo anterior pasó: no tiene sentido leer la firma de un archivo vacío o enorme.
         RuleFor(c => c.Contenido)
             .NotNull()
             .Must(FirmaArchivo.EsZip).WithMessage("El archivo no es un Excel válido.")

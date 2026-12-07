@@ -4,11 +4,6 @@ using Polly.Timeout;
 
 namespace Control.Infrastructure.Storage;
 
-/// <summary>
-/// Sube el archivo al filer de SeaweedFS con un POST multipart a la ruta destino.
-/// El HttpClient ya trae la resiliencia (reintentos con espera exponencial, circuit breaker y timeouts):
-/// aquí solo se traduce el fallo final a una excepción que la aplicación entiende.
-/// </summary>
 internal sealed class SeaweedFsAlmacenamiento(HttpClient http) : IAlmacenamientoArchivos
 {
     public const string Esquema = "seaweed:/";
@@ -18,7 +13,6 @@ internal sealed class SeaweedFsAlmacenamiento(HttpClient http) : IAlmacenamiento
         ArgumentException.ThrowIfNullOrWhiteSpace(ruta);
         ArgumentNullException.ThrowIfNull(contenido);
 
-        // En memoria (máximo 10 MB): así cada reintento puede volver a enviar el cuerpo completo.
         using var memoria = new MemoryStream();
         await contenido.CopyToAsync(memoria, cancellationToken).ConfigureAwait(false);
 

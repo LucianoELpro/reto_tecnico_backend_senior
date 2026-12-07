@@ -5,10 +5,6 @@ using Microsoft.Extensions.Logging;
 
 namespace BuildingBlocks.Web.ExceptionHandling;
 
-/// <summary>
-/// Última red: cualquier excepción no controlada se registra completa en el log
-/// y el cliente recibe un 500 genérico en ProblemDetails, sin stack trace ni mensajes internos.
-/// </summary>
 internal sealed partial class GlobalExceptionHandler(
     IProblemDetailsService problemDetails,
     ILogger<GlobalExceptionHandler> logger) : IExceptionHandler

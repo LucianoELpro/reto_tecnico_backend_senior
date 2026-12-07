@@ -6,15 +6,11 @@ using RabbitMQ.Client;
 
 namespace BuildingBlocks.Messaging.RabbitMq.Publicacion;
 
-/// <summary>
-/// Publica con confirmación: el await termina solo cuando RabbitMQ guardó el mensaje.
-/// "mandatory": si ninguna cola lo recibiría, falla en vez de perderlo en silencio.
-/// </summary>
 internal sealed class RabbitMqPublisher(ConexionRabbitMq conexion) : IMessagePublisher, IAsyncDisposable
 {
     public const string HeaderIntentos = "x-intentos";
 
-    // Un canal no se puede usar desde dos hilos a la vez: se protege con un candado.
+    // Un canal no se puede usar desde dos hilos a la vez: se protege con un candado. Lucho
     private readonly SemaphoreSlim _candado = new(1, 1);
     private IChannel? _canal;
 

@@ -9,10 +9,6 @@ using Control.Application.Queries.ObtenerCarga;
 
 namespace Control.Api.Endpoints;
 
-/// <summary>
-/// Solo traducen HTTP ↔ comando/consulta. El usuario SIEMPRE sale del token, nunca del cuerpo ni de la URL:
-/// así nadie puede subir ni ver cargas a nombre de otro.
-/// </summary>
 internal static class CargasEndpoints
 {
     public const string PoliticaSubir = "cargas:crear";
@@ -25,7 +21,6 @@ internal static class CargasEndpoints
 
         cargas.MapPost("/", SubirAsync)
             .RequireAuthorization(PoliticaSubir)
-            // API con token en la cabecera, sin cookies: el antiforgery de formularios no aplica.
             .DisableAntiforgery()
             .WithName("SubirCarga")
             .WithSummary("Sube un Excel de productos")

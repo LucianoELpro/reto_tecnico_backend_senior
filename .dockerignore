@@ -1,4 +1,3 @@
-# Lo que NO entra al contexto de build de Docker: más rápido y sin secretos dentro de la imagen.
 **/bin/
 **/obj/
 **/.vs/

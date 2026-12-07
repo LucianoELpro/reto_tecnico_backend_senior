@@ -149,15 +149,14 @@ BEGIN
         p_detalle      text,
         INOUT p_resultado text DEFAULT NULL)
     LANGUAGE plpgsql
-    -- Corre con los permisos del dueño (control_svc): quien lo llama no necesita permisos sobre las tablas.
     SECURITY DEFINER
-    -- Fija el search_path para que nadie pueda colar sus propias tablas o funciones.
+    -- Fija el search_path para que nadie pueda colar sus propias tablas o funciones. Lucho
     SET search_path = control, pg_temp
     AS $$
     DECLARE
         v_actual text;
     BEGIN
-        -- FOR UPDATE: bloquea la fila hasta terminar; dos transiciones a la vez se ponen en fila.
+        -- FOR UPDATE: bloquea la fila hasta terminar; dos transiciones a la vez se ponen en fila. Lucho
         SELECT estado INTO v_actual
         FROM control.carga_archivo
         WHERE id = p_id_carga
@@ -168,7 +167,6 @@ BEGIN
             RETURN;
         END IF;
 
-        -- Idempotente: un mensaje repetido pide el estado en que ya está y no pasa nada.
         IF v_actual = p_estado_nuevo THEN
             p_resultado := 'SIN_CAMBIO';
             RETURN;
@@ -216,4 +214,3 @@ BEGIN
     END IF;
 END $EF$;
 COMMIT;
-

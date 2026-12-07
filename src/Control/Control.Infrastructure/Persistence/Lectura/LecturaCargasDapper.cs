@@ -5,7 +5,6 @@ using Npgsql;
 
 namespace Control.Infrastructure.Persistence.Lectura;
 
-/// <summary>Consultas de solo lectura con SQL directo: rápidas y con la forma exacta que necesita la pantalla.</summary>
 internal sealed class LecturaCargasDapper(NpgsqlDataSource dataSource) : ILecturaCargas
 {
     public async Task<Paginado<CargaResumenDto>> ListarAsync(string usuario, int pagina, int tamano, CancellationToken cancellationToken)

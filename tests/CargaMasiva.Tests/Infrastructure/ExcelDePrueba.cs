@@ -2,7 +2,6 @@ using ClosedXML.Excel;
 
 namespace CargaMasiva.Tests.Infrastructure;
 
-/// <summary>Crea Excel pequeños en memoria para las pruebas: más claro que guardar binarios en el repo.</summary>
 internal static class ExcelDePrueba
 {
     public static MemoryStream Crear(string[] encabezados, params object?[][] filas)

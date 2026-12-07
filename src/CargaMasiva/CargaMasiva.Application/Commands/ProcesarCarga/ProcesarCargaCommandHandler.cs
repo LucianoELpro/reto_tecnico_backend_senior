@@ -11,15 +11,6 @@ using CargaMasiva.Domain.Filas;
 
 namespace CargaMasiva.Application.Commands.ProcesarCarga;
 
-/// <summary>
-/// Orquesta el procesamiento. Cada regla vive en su lugar: filas en el dominio, periodos y consolidación
-/// en la base de datos, archivos en el almacenamiento. El handler solo decide el orden:
-///   1. EnProceso  2. Descargar  3. Leer y limpiar  4. Reservar periodos (o Rechazada/Bloqueada)
-///   5. Staging    6. Consolidar → Cargado          7. Confirmar periodos → Finalizado → carga.finalizada
-/// Cada paso es repetible: si el proceso muere en el paso 6, reintentar el mensaje no duplica nada.
-/// Error permanente (Excel mal formado, archivo inexistente): Fallida sin reintentos.
-/// Error transitorio (base de datos o almacenamiento caídos): la excepción sube y el mensaje se reintenta.
-/// </summary>
 public sealed class ProcesarCargaCommandHandler(
     ITrazabilidadCarga trazabilidad,
     IDescargaArchivos descarga,
@@ -34,7 +25,6 @@ public sealed class ProcesarCargaCommandHandler(
     {
         ArgumentNullException.ThrowIfNull(command);
 
-        // 1. Un reintento encuentra la carga más avanzada: la transición se rechaza y se sigue (los pasos son repetibles).
         var enProceso = await TransicionarAsync(command, EstadoCarga.EnProceso, null, cancellationToken).ConfigureAwait(false);
         if (enProceso.Error == CargaErrors.CargaNoEncontrada)
         {
@@ -51,7 +41,6 @@ public sealed class ProcesarCargaCommandHandler(
             return await TerminarAsync(command, ResultadoProceso.Fallida, ex.Message, cancellationToken).ConfigureAwait(false);
         }
 
-        // 4. Todo o nada: o se reservan todos los periodos del archivo o ninguno.
         var periodos = lectura.Validas.Select(v => v.Periodo.Valor).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
         var resultadoReserva = await reserva.ReservarAsync(command.IdCarga, periodos, cancellationToken).ConfigureAwait(false);
         if (resultadoReserva is not ResultadoReserva.Reservado)
@@ -64,7 +53,6 @@ public sealed class ProcesarCargaCommandHandler(
             return await TerminarAsync(command, resultado, motivo, cancellationToken).ConfigureAwait(false);
         }
 
-        // 5 y 6. Staging y consolidación (operación por conjuntos en la base de datos).
         await staging.GuardarAsync(command.IdCarga, command.Usuario, lectura.Validas, lectura.Invalidas, lectura.Vacias, cancellationToken).ConfigureAwait(false);
         var consolidacion = await consolidador.ConsolidarAsync(command.IdCarga, cancellationToken).ConfigureAwait(false);
         var detalle = string.Create(
@@ -72,14 +60,12 @@ public sealed class ProcesarCargaCommandHandler(
             $"{consolidacion.Insertadas} insertados, {consolidacion.Existentes} existentes, {lectura.Invalidas.Count} inválidos, {lectura.Vacias} vacíos.");
         await TransicionarAsync(command, EstadoCarga.Cargado, detalle, cancellationToken).ConfigureAwait(false);
 
-        // 7. Los periodos quedan cargados para siempre: una nueva carga con ellos será Rechazada.
         await reserva.ConfirmarAsync(command.IdCarga, cancellationToken).ConfigureAwait(false);
         return await TerminarAsync(command, ResultadoProceso.Finalizado, detalle, cancellationToken).ConfigureAwait(false);
     }
 
     private async Task<LecturaArchivo> LeerAsync(ProcesarCargaCommand command, CancellationToken cancellationToken)
     {
-        // 2 y 3. Descargar y pasar cada fila por las reglas del dominio. (Para millones de filas se haría por lotes.)
         var archivo = await descarga.DescargarAsync(command.RutaArchivo, cancellationToken).ConfigureAwait(false);
         await using (archivo.ConfigureAwait(false))
         {
@@ -104,7 +90,6 @@ public sealed class ProcesarCargaCommandHandler(
         }
     }
 
-    /// <summary>Estado final, liberar periodos si no fue un éxito, y avisar con carga.finalizada.</summary>
     private async Task<Result<ResultadoProceso>> TerminarAsync(
         ProcesarCargaCommand command, ResultadoProceso resultado, string detalle, CancellationToken cancellationToken)
     {
@@ -116,7 +101,7 @@ public sealed class ProcesarCargaCommandHandler(
         var estado = Enum.Parse<EstadoCarga>(resultado.ToString());
         await TransicionarAsync(command, estado, detalle, cancellationToken).ConfigureAwait(false);
 
-        // Primero el estado final y después el aviso: Notificaciones siempre encuentra la carga ya terminada.
+        // Primero el estado final y después el aviso: Notificaciones siempre encuentra la carga ya terminada. Lucho
         await finalizacion.PublicarAsync(
             new MessageEnvelope<CargaFinalizadaMensaje>(
                 IdMensaje.Para(CargaFinalizadaMensaje.RoutingKey, command.IdCarga),

@@ -8,10 +8,6 @@ using NpgsqlTypes;
 
 namespace CargaMasiva.Infrastructure.Persistence.Adaptadores;
 
-/// <summary>
-/// Guarda el staging con COPY binario: la forma más rápida de meter muchas filas en PostgreSQL
-/// (un solo viaje a la base, sin un INSERT por fila). Todo en una transacción: o queda completo o no queda nada.
-/// </summary>
 internal sealed class StagingFilasNpgsql(NpgsqlDataSource dataSource) : IStagingFilas
 {
     public Task GuardarAsync(
@@ -20,7 +16,6 @@ internal sealed class StagingFilasNpgsql(NpgsqlDataSource dataSource) : IStaging
 
     public Task GuardarAuditoriaAsync(
         long idCarga, string usuario, int validas, IReadOnlyList<ResultadoFila.Invalida> invalidas, int vacias, CancellationToken cancellationToken) =>
-        // Sin filas en staging y con totales 0/0: la carga queda "consolidada" sin insertar nada.
         EscribirAsync(idCarga, usuario, [], validas, invalidas, vacias, consolidada: true, cancellationToken);
 
     private async Task EscribirAsync(
@@ -39,7 +34,6 @@ internal sealed class StagingFilasNpgsql(NpgsqlDataSource dataSource) : IStaging
             var transaccion = await conexion.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
             await using (transaccion.ConfigureAwait(false))
             {
-                // Idempotente: si ya se consolidó en un intento anterior, no se toca nada.
                 var yaConsolidada = await conexion.ExecuteScalarAsync<bool>(new CommandDefinition(
                     "SELECT EXISTS (SELECT 1 FROM carga.resumen_carga WHERE id_carga = @idCarga AND insertadas IS NOT NULL)",
                     new { idCarga }, transaccion, cancellationToken: cancellationToken)).ConfigureAwait(false);
@@ -48,7 +42,6 @@ internal sealed class StagingFilasNpgsql(NpgsqlDataSource dataSource) : IStaging
                     return;
                 }
 
-                // Un intento anterior pudo dejar el staging a medias: se limpia y se escribe de nuevo.
                 await conexion.ExecuteAsync(new CommandDefinition(
                     """
                     DELETE FROM carga.staging_fila WHERE id_carga = @idCarga;

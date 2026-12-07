@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 
-/** Sin sesión, lleva al login y recuerda a dónde quería ir el usuario. */
 export function RutaProtegida({ children }: { children: ReactNode }) {
   const { usuario, cargando } = useAuth()
   const ubicacion = useLocation()

@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Http;
 
 namespace BuildingBlocks.Web.Results;
 
-/// <summary>Traduce un <see cref="Result"/> a respuesta HTTP. Así ningún endpoint decide códigos a mano.</summary>
 public static class ResultExtensions
 {
     public static IResult ToHttpResult(this Result result)
@@ -18,7 +17,6 @@ public static class ResultExtensions
         return result.IsSuccess ? TypedResults.Ok(result.Value) : ToProblem(result.Error!);
     }
 
-    /// <summary>Para éxitos distintos de 200, p. ej. <c>r.ToHttpResult(v => TypedResults.Created(...))</c>.</summary>
     public static IResult ToHttpResult<T>(this Result<T> result, Func<T, IResult> onSuccess)
     {
         ArgumentNullException.ThrowIfNull(result);

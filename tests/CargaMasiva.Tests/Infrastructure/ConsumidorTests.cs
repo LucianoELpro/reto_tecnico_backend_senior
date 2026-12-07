@@ -23,7 +23,6 @@ public sealed class RabbitCarga : IAsyncLifetime
     public ValueTask DisposeAsync() => Rabbit.DisposeAsync();
 }
 
-/// <summary>El servicio completo (consumidor, procedimientos, COPY, outbox) contra PostgreSQL y RabbitMQ reales.</summary>
 public sealed class ConsumidorTests(CargaDb db, RabbitCarga rabbit) : IClassFixture<RabbitCarga>
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -52,13 +51,11 @@ public sealed class ConsumidorTests(CargaDb db, RabbitCarga rabbit) : IClassFixt
         Password = rabbit.Rabbit.Password,
     };
 
-    /// <summary>El servicio declara la cola al conectarse: se espera a que esté escuchando antes de publicar.</summary>
     private async Task EsperarConsumidorAsync()
     {
         await using var conexion = await Fabrica().CreateConnectionAsync(Ct);
         for (var i = 0; i < 100; i++)
         {
-            // Un canal por intento: si la cola aún no existe, RabbitMQ cierra el canal.
             await using var canal = await conexion.CreateChannelAsync(cancellationToken: Ct);
             try
             {
@@ -130,7 +127,6 @@ public sealed class ConsumidorTests(CargaDb db, RabbitCarga rabbit) : IClassFixt
         await Task.Delay(1500, Ct);
         await servicio.StopAsync(Ct);
 
-        // Un solo recorrido de estados (sin repeticiones) y un solo registro en el inbox.
         var historial = await db.ConConexionAsync(
             c => c.QueryAsync<string>("SELECT estado_nuevo FROM control.carga_estado_historial WHERE id_carga = @idCarga ORDER BY id", new { idCarga }),
             db.CadenaControl);
@@ -143,7 +139,6 @@ public sealed class ConsumidorTests(CargaDb db, RabbitCarga rabbit) : IClassFixt
         resumen.Leidas.ShouldBe(200);
         (resumen.Insertadas + resumen.Existentes + resumen.Invalidas).ShouldBe(200);
 
-        // carga.finalizada quedó en el outbox y se publicó una sola vez.
         (await db.ConConexionAsync(c => c.ExecuteScalarAsync<long>(
             "SELECT count(*) FROM carga.outbox WHERE payload->>'idCarga' = @id AND publicado_en IS NOT NULL",
             new { id = idCarga.ToString(CultureInfo.InvariantCulture) }))).ShouldBe(1);
@@ -160,7 +155,6 @@ public sealed class ConsumidorTests(CargaDb db, RabbitCarga rabbit) : IClassFixt
 
         await PublicarAsync(Guid.CreateVersion7(), idCarga);
 
-        // 3 intentos con 10 s de espera entre ellos (cola de reintento con TTL).
         (await EsperarEstadoAsync(idCarga, "Fallida", TimeSpan.FromSeconds(60))).ShouldBe("Fallida");
         await servicio.StopAsync(Ct);
 
@@ -176,7 +170,6 @@ public sealed class ConsumidorTests(CargaDb db, RabbitCarga rabbit) : IClassFixt
             Task.FromResult<Stream>(new MemoryStream(contenido));
     }
 
-    /// <summary>Simula SeaweedFS caído: un error transitorio, que sí se reintenta.</summary>
     private sealed class DescargaCaida : IDescargaArchivos
     {
         private int _intentos;

@@ -6,7 +6,6 @@ internal sealed class FakeUnitOfWork : IUnitOfWork
 {
     public int Guardados { get; private set; }
 
-    /// <summary>Simula que otra petición guardó primero el mismo registro.</summary>
     public bool SimularConflicto { get; set; }
 
     public Task GuardarAsync(CancellationToken cancellationToken)

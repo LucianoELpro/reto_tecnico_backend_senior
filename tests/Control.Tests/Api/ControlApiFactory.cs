@@ -11,7 +11,6 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Control.Tests.Api;
 
-/// <summary>Control.Api real (PostgreSQL y RabbitMQ en contenedores) con el almacenamiento simulado y su propia llave de prueba.</summary>
 public sealed class ControlApiFactory(ControlDb db, RabbitControl rabbit) : WebApplicationFactory<Program>
 {
     private readonly RSA _rsa = RSA.Create(2048);

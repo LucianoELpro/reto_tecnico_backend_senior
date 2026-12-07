@@ -8,10 +8,6 @@ using ExcelDataReader.Exceptions;
 
 namespace CargaMasiva.Infrastructure.Excel;
 
-/// <summary>
-/// Adaptador sobre ExcelDataReader. Las columnas se buscan POR NOMBRE (sin importar mayúsculas, espacios ni orden),
-/// y cada celda se entrega como texto: limpiar y validar es trabajo del dominio, no del lector.
-/// </summary>
 internal sealed class ExcelDataReaderLector : ILectorExcel
 {
     private const string ColPeriodo = "periodo";
@@ -19,7 +15,7 @@ internal sealed class ExcelDataReaderLector : ILectorExcel
     private const string ColNombre = "nombreproducto";
     private const string ColPrecio = "precio";
 
-    // ExcelDataReader usa codificaciones antiguas (Windows-1252) en algunos archivos: hay que registrarlas una vez.
+    // ExcelDataReader usa codificaciones antiguas (Windows-1252) en algunos archivos: hay que registrarlas una vez. Lucho
     static ExcelDataReaderLector() => Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
 
     public async IAsyncEnumerable<FilaCruda> LeerAsync(Stream archivo, [EnumeratorCancellation] CancellationToken cancellationToken)
@@ -107,7 +103,6 @@ internal sealed class ExcelDataReaderLector : ILectorExcel
             null => null,
             string texto => texto,
             double numero => numero.ToString("0.############", CultureInfo.InvariantCulture),
-            // Si Excel convirtió "2025-03" en fecha, se devuelve como periodo.
             DateTime fecha when esPeriodo => fecha.ToString("yyyy-MM", CultureInfo.InvariantCulture),
             DateTime fecha => fecha.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             var otro => Convert.ToString(otro, CultureInfo.InvariantCulture),
@@ -116,7 +111,7 @@ internal sealed class ExcelDataReaderLector : ILectorExcel
 
     private static string Normalizar(string? texto) =>
         (texto ?? string.Empty).Replace(" ", string.Empty, StringComparison.Ordinal).Replace("_", string.Empty, StringComparison.Ordinal)
-#pragma warning disable CA1308 // Se normaliza para comparar nombres de columna, no para mostrar.
+#pragma warning disable CA1308 // Se normaliza para comparar nombres de columna, no para mostrar. Lucho
             .Trim().ToLowerInvariant();
 #pragma warning restore CA1308
 }

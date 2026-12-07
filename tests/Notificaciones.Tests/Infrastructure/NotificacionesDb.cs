@@ -12,7 +12,6 @@ using TestSupport;
 
 namespace Notificaciones.Tests.Infrastructure;
 
-/// <summary>PostgreSQL con los esquemas "control" y "notificacion" migrados, cada uno con su usuario.</summary>
 public sealed class NotificacionesDb : IAsyncLifetime
 {
     private readonly PostgresReto _postgres = new();
@@ -38,7 +37,6 @@ public sealed class NotificacionesDb : IAsyncLifetime
         await db.MigrarConCandadoAsync(CancellationToken.None);
     }
 
-    /// <summary>Una carga ya Finalizado en Control, lista para pasar a Notificado.</summary>
     public async Task<long> CrearCargaFinalizadaAsync()
     {
         await using var conexion = new NpgsqlConnection(CadenaControl);

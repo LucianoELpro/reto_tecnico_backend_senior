@@ -2,7 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace BuildingBlocks.Messaging.RabbitMq.Conexion;
 
-/// <summary>Sección "RabbitMq". Usuario y contraseña llegan por variables de entorno, nunca en el repo.</summary>
 public sealed class RabbitMqOptions
 {
     public const string Seccion = "RabbitMq";

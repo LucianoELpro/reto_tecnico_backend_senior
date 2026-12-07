@@ -50,7 +50,6 @@ public sealed class GatewayTests
 
         var respuesta = await cliente.GetAsync(new Uri("/cargas", UriKind.Relative), Ct);
 
-        // 502: el Gateway dejó pasar la petición, pero no hay servicio detrás en la prueba.
         respuesta.StatusCode.ShouldBe(HttpStatusCode.BadGateway);
     }
 

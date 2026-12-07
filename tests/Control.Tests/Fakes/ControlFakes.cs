@@ -8,7 +8,6 @@ using Control.Domain.Cargas;
 
 namespace Control.Tests.Fakes;
 
-/// <summary>Simula la base: al guardar, a la carga nueva le asigna un Id como haría la identidad de PostgreSQL.</summary>
 internal sealed class FakeCargas : ICargaRepository, IUnitOfWork
 {
     private long _siguienteId = 1;

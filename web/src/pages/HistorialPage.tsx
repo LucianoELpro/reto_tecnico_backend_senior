@@ -41,7 +41,6 @@ export function HistorialPage() {
     }
   }, [pagina])
 
-  // Si alguna carga de la página sigue en curso, se refresca sola cada 2 s.
   const hayEnCurso = datos?.items.some((c) => !ESTADOS_FINALES.includes(c.estado)) ?? false
   usePolling(cargar, 2000, hayEnCurso)
 

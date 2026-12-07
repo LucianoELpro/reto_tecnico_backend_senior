@@ -2,10 +2,6 @@ using System.Globalization;
 
 namespace CargaMasiva.Domain.Filas.Reglas;
 
-/// <summary>
-/// Precio vacío → 0. Acepta coma o punto decimal ("12,50", " 12.5 "). Se redondea a 2 decimales.
-/// Texto que no es número, o un número negativo → fila inválida.
-/// </summary>
 public sealed class ReglaPrecio : IReglaFila
 {
     private const decimal Maximo = 9_999_999_999.99m;
@@ -38,10 +34,6 @@ public sealed class ReglaPrecio : IReglaFila
         return null;
     }
 
-    /// <summary>
-    /// El último separador (coma o punto) es el decimal; el otro, si aparece, es de miles y se quita.
-    /// "1.234,56" → 1234.56 · "1,234.56" → 1234.56 · "12,5" → 12.5
-    /// </summary>
     private static bool TryLeer(string texto, out decimal valor)
     {
         var limpio = texto.Replace(" ", string.Empty, StringComparison.Ordinal);

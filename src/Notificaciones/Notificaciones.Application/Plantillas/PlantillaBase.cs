@@ -5,7 +5,6 @@ using Notificaciones.Domain.Correos;
 
 namespace Notificaciones.Application.Plantillas;
 
-/// <summary>Estructura común del correo. Cada plantilla define resultado, asunto, color y mensaje.</summary>
 public abstract class PlantillaBase : IPlantillaCorreo
 {
     protected abstract string Resultado { get; }
@@ -20,7 +19,7 @@ public abstract class PlantillaBase : IPlantillaCorreo
         var id = mensaje.IdCarga.ToString(CultureInfo.InvariantCulture);
         var fecha = mensaje.FechaFin.ToString("dd/MM/yyyy HH:mm 'UTC'", CultureInfo.InvariantCulture);
 
-        // Todo lo que viene del mensaje se codifica: un detalle con "<script>" no se convierte en HTML.
+        // Todo lo que viene del mensaje se codifica: un detalle con "<script>" no se convierte en HTML. Lucho
         var cuerpo = $"""
             <div style="font-family:Segoe UI,Arial,sans-serif;max-width:560px">
               <h2 style="color:{Color};margin:0 0 12px">{WebUtility.HtmlEncode(Asunto(id))}</h2>

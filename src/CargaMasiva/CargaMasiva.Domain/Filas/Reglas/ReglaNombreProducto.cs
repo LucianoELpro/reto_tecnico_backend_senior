@@ -1,6 +1,5 @@
 namespace CargaMasiva.Domain.Filas.Reglas;
 
-/// <summary>Nombre vacío → "SIN NOMBRE". Nunca invalida la fila.</summary>
 public sealed class ReglaNombreProducto : IReglaFila
 {
     public const string SinNombre = "SIN NOMBRE";

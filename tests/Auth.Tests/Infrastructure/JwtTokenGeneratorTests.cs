@@ -32,7 +32,6 @@ public sealed class JwtTokenGeneratorTests : IDisposable
 
         var acceso = _generador.GenerarAcceso(usuario);
 
-        // Se valida solo con la llave PÚBLICA, como hará el Gateway.
         using var publica = RSA.Create();
         publica.ImportFromPem(_rsa.ExportSubjectPublicKeyInfoPem());
         var validacion = await new JsonWebTokenHandler().ValidateTokenAsync(acceso.Valor, new TokenValidationParameters
@@ -68,7 +67,7 @@ public sealed class JwtTokenGeneratorTests : IDisposable
         var b = _generador.GenerarRefresh();
 
         a.ShouldNotBe(b);
-        a.Length.ShouldBe(86); // 64 bytes en Base64Url
+        a.Length.ShouldBe(86);
     }
 
     [Fact]

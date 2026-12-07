@@ -6,7 +6,6 @@ using BuildingBlocks.Web.DependencyInjection;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Scalar.AspNetCore;
 
-// Composition root: el único lugar que conoce todas las piezas y las conecta.
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddSerilogJson();
@@ -15,7 +14,6 @@ builder.Services.AddAuthApplication();
 builder.Services.AddAuthInfrastructure(builder.Configuration);
 builder.Services.AddOpenApi();
 
-// Freno contra fuerza bruta: máximo 10 intentos por minuto por IP en /auth/*.
 builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -31,8 +29,8 @@ app.UseRateLimiter();
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();               // /openapi/v1.json
-    app.MapScalarApiReference();    // /scalar/v1 → interfaz para probar los endpoints
+    app.MapOpenApi();
+    app.MapScalarApiReference();
 }
 
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
@@ -42,5 +40,4 @@ app.MapAuthEndpoints();
 await app.Services.InicializarBaseDeDatosAsync(app.Lifetime.ApplicationStopping);
 await app.RunAsync();
 
-// Visible para las pruebas de integración (WebApplicationFactory<Program>).
 public partial class Program;

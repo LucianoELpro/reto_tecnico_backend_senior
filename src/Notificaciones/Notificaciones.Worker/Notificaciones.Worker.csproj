@@ -1,7 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
-  <!-- Worker: no expone API de negocio, solo consume la cola. Es Sdk.Web únicamente para los health checks. -->
-
   <PropertyGroup>
     <UserSecretsId>reto-notificaciones-worker</UserSecretsId>
   </PropertyGroup>

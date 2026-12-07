@@ -10,11 +10,6 @@ using Control.Domain.Cargas;
 
 namespace Control.Application.Commands.SubirCarga;
 
-/// <summary>
-/// 1) Registra la carga en Pendiente (para tener su Id).
-/// 2) Sube el archivo a /cargas/{id}/{nombre}. Si el almacenamiento no responde: Fallida y 503.
-/// 3) En UNA transacción: guarda la ruta y deja carga.registrada en el outbox.
-/// </summary>
 public sealed class SubirCargaCommandHandler(
     ICargaRepository cargas,
     IUnitOfWork unitOfWork,

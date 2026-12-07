@@ -4,10 +4,8 @@ using FluentValidation.Results;
 
 namespace BuildingBlocks.Application.Cqrs.Decorators;
 
-/// <summary>Lógica de validación compartida por los decoradores de comandos y de consultas.</summary>
 internal static class RequestValidator
 {
-    /// <summary>Corre todos los validadores. Devuelve null si el request es válido.</summary>
     public static async Task<Error?> ValidateAsync<TRequest>(
         IEnumerable<IValidator<TRequest>> validators,
         TRequest request,

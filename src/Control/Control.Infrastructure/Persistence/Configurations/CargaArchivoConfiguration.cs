@@ -18,7 +18,6 @@ internal sealed class CargaArchivoConfiguration : IEntityTypeConfiguration<Carga
         builder.Property(c => c.Usuario).HasMaxLength(254).IsRequired();
         builder.Property(c => c.RutaArchivo).HasMaxLength(1024);
 
-        // El estado lo cambia solo el procedimiento: EF lo escribe al crear y nunca más lo toca.
         builder.Property(c => c.Estado)
             .HasConversion<string>()
             .HasMaxLength(20)
@@ -27,7 +26,6 @@ internal sealed class CargaArchivoConfiguration : IEntityTypeConfiguration<Carga
         builder.Property(c => c.FechaFin)
             .Metadata.SetAfterSaveBehavior(Microsoft.EntityFrameworkCore.Metadata.PropertySaveBehavior.Ignore);
 
-        // Historial del usuario: sus cargas, de la más nueva a la más vieja.
         builder.HasIndex(c => new { c.Usuario, c.FechaRegistro }).IsDescending(false, true);
     }
 }

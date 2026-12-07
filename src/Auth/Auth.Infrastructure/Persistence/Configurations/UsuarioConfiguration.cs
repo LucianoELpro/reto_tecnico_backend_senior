@@ -18,7 +18,6 @@ internal sealed class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
 
         builder.Property(u => u.PasswordHash).IsRequired();
 
-        // Columna text[] de PostgreSQL, leída y escrita a través del campo privado _permisos.
         builder.PrimitiveCollection(u => u.Permisos)
             .HasField("_permisos")
             .UsePropertyAccessMode(PropertyAccessMode.Field)

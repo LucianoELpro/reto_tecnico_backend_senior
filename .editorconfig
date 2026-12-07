@@ -11,15 +11,11 @@ indent_size = 4
 indent_size = 2
 
 [*.cs]
-# Solo C#: no hay consumidores en VB, así que "Error" como nombre de tipo no molesta a nadie.
 dotnet_diagnostic.CA1716.severity = none
-# Los nombres de pruebas usan guion bajo (Metodo_Escenario_Resultado).
 dotnet_diagnostic.CA1707.severity = none
 
 [tests/**.cs]
-# En pruebas no hace falta ConfigureAwait.
 dotnet_diagnostic.CA2007.severity = none
 
 [**/Migrations/*.cs]
-# Las genera `dotnet ef`: no se revisan con las reglas del analizador.
 generated_code = true

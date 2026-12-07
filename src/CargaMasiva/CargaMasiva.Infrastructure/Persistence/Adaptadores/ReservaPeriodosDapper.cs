@@ -4,7 +4,6 @@ using Npgsql;
 
 namespace CargaMasiva.Infrastructure.Persistence.Adaptadores;
 
-/// <summary>Llama a los procedimientos de reserva. La regla de concurrencia vive en la base de datos.</summary>
 internal sealed class ReservaPeriodosDapper(NpgsqlDataSource dataSource) : IReservaPeriodos
 {
     public async Task<ResultadoReserva> ReservarAsync(long idCarga, IReadOnlyCollection<string> periodos, CancellationToken cancellationToken)

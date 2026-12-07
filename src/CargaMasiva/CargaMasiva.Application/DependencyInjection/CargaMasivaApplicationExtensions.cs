@@ -8,7 +8,6 @@ namespace CargaMasiva.Application.DependencyInjection;
 
 public static class CargaMasivaApplicationExtensions
 {
-    /// <summary>Handlers, validadores y el manejador del mensaje carga.registrada. Los puertos los registra Infrastructure.</summary>
     public static IServiceCollection AddCargaMasivaApplication(this IServiceCollection services)
     {
         services.AddScoped<CargaRegistradaMessageHandler>();

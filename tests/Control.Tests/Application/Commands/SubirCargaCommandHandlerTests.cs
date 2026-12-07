@@ -14,7 +14,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Control.Tests.Application.Commands;
 
-/// <summary>Se prueba por el Dispatcher real: así entran también los decoradores de validación y logging.</summary>
 public sealed class SubirCargaCommandHandlerTests : IAsyncDisposable
 {
     private static readonly byte[] Xlsx = [0x50, 0x4B, 0x03, 0x04, 1, 2, 3, 4];

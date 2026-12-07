@@ -1,9 +1,5 @@
 namespace CargaMasiva.Application.Abstractions.Archivos;
 
-/// <summary>
-/// Error PERMANENTE: el archivo está mal formado. Reintentar no lo arregla,
-/// así que la carga va directo a Fallida (sin pasar por la cola de reintentos).
-/// </summary>
 public sealed class FormatoExcelInvalidoException : Exception
 {
     public FormatoExcelInvalidoException()

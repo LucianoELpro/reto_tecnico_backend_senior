@@ -6,7 +6,6 @@ using Npgsql;
 
 namespace Notificaciones.Infrastructure.Trazabilidad;
 
-/// <summary>notificacion_svc solo puede ejecutar control.sp_transicionar_estado: nunca toca las tablas de Control.</summary>
 internal sealed class TrazabilidadCargaDapper(NpgsqlDataSource dataSource) : ITrazabilidadCarga
 {
     public async Task<Result> TransicionarAsync(long idCarga, EstadoCarga nuevo, string origen, string? detalle, CancellationToken cancellationToken)

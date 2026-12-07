@@ -7,10 +7,6 @@ using Npgsql;
 
 namespace CargaMasiva.Infrastructure.Trazabilidad;
 
-/// <summary>
-/// Carga Masiva no puede tocar las tablas de Control (carga_svc no tiene permiso):
-/// solo puede ejecutar el procedimiento control.sp_transicionar_estado.
-/// </summary>
 internal sealed class TrazabilidadCargaDapper(NpgsqlDataSource dataSource) : ITrazabilidadCarga
 {
     public async Task<Result> TransicionarAsync(long idCarga, EstadoCarga nuevo, string origen, string? detalle, CancellationToken cancellationToken)

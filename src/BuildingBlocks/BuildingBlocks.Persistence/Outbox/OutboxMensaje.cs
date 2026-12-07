@@ -4,7 +4,6 @@ using BuildingBlocks.Application.Messaging;
 
 namespace BuildingBlocks.Persistence.Outbox;
 
-/// <summary>Fila de la tabla outbox: un mensaje pendiente de publicar (PublicadoEn nulo) o ya publicado.</summary>
 public sealed class OutboxMensaje
 {
     private OutboxMensaje(Guid id, string tipo, string routingKey, string payload, string correlationId, DateTimeOffset creadoEn)
@@ -17,14 +16,12 @@ public sealed class OutboxMensaje
         CreadoEn = creadoEn;
     }
 
-    /// <summary>Es el MessageId: el consumidor lo usa para descartar duplicados.</summary>
     public Guid Id { get; private set; }
 
     public string Tipo { get; private set; }
 
     public string RoutingKey { get; private set; }
 
-    /// <summary>Cuerpo del mensaje ya serializado (solo el payload, en camelCase).</summary>
     public string Payload { get; private set; }
 
     public string CorrelationId { get; private set; }

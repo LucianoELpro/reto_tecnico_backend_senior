@@ -7,11 +7,6 @@ using Notificaciones.Domain.Cargas;
 
 namespace Notificaciones.Application.Commands.EnviarNotificacion;
 
-/// <summary>
-/// 1. Elige la plantilla del resultado (exactamente una aplica).
-/// 2. Envía el correo, salvo que este mensaje ya se haya enviado antes.
-/// 3. Solo un resultado Finalizado lleva la carga a Notificado; los demás ya están en su estado final.
-/// </summary>
 public sealed class EnviarNotificacionCommandHandler(
     IEnumerable<IPlantillaCorreo> plantillas,
     IEnviadorCorreo enviador,
@@ -45,7 +40,6 @@ public sealed class EnviarNotificacionCommandHandler(
                 .ConfigureAwait(false);
             if (transicion.IsFailure)
             {
-                // P. ej. la carga aún no figura como Finalizado: el mensaje se reintenta (el correo no se reenvía).
                 return transicion.Error!;
             }
         }

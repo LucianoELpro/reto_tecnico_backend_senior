@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.RateLimiting;
 
 namespace Gateway.Api.DependencyInjection;
 
-/// <summary>Frenos por ventana de tiempo. Las rutas eligen su política en appsettings (ReverseProxy).</summary>
 internal static class LimitesExtensions
 {
     public const string General = "general";
@@ -16,13 +15,10 @@ internal static class LimitesExtensions
     {
         services.AddRateLimiter(o =>
         {
-            // Login: 5 por minuto por IP, contra fuerza bruta de contraseñas.
             o.AddPolicy(Login, http => Ventana(PorIp(http), 5));
 
-            // Subida de Excel: 10 por minuto por usuario.
             o.AddPolicy(Subida, http => Ventana(PorUsuarioOIp(http), 10));
 
-            // Resto: 100 por minuto por usuario (o por IP si no hay token).
             o.AddPolicy(General, http => Ventana(PorUsuarioOIp(http), 100));
 
             o.OnRejected = async (contexto, ct) =>

@@ -10,11 +10,6 @@ using Microsoft.Extensions.Options;
 
 namespace BuildingBlocks.Messaging.RabbitMq.Outbox;
 
-/// <summary>
-/// El "mensajero" del outbox: cada segundo toma los mensajes pendientes, los publica y los marca publicados.
-/// FOR UPDATE SKIP LOCKED: con varias réplicas, cada una toma filas distintas y nadie publica dos veces el mismo lote.
-/// Si RabbitMQ está caído, los mensajes esperan en la tabla: no se pierde nada.
-/// </summary>
 internal sealed partial class OutboxPublisherService<TContext>(
     IServiceScopeFactory scopeFactory,
     RabbitMqPublisher publisher,
@@ -39,7 +34,7 @@ internal sealed partial class OutboxPublisherService<TContext>(
             {
                 return;
             }
-#pragma warning disable CA1031 // El servicio no debe morir: registra el fallo y reintenta en la próxima vuelta.
+#pragma warning disable CA1031 // El servicio no debe morir: registra el fallo y reintenta en la próxima vuelta. Lucho
             catch (Exception ex)
 #pragma warning restore CA1031
             {
@@ -69,7 +64,7 @@ internal sealed partial class OutboxPublisherService<TContext>(
             var transaccion = await db.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
             await using (transaccion.ConfigureAwait(false))
             {
-#pragma warning disable EF1002 // El nombre de la tabla sale del modelo, no de datos externos.
+#pragma warning disable EF1002 // El nombre de la tabla sale del modelo, no de datos externos. Lucho
                 var pendientes = await db.Set<OutboxMensaje>()
                     .FromSqlRaw(
                         $"SELECT * FROM {tabla} WHERE publicado_en IS NULL ORDER BY creado_en LIMIT {options.Value.Lote} FOR UPDATE SKIP LOCKED")
@@ -89,7 +84,7 @@ internal sealed partial class OutboxPublisherService<TContext>(
                             Encoding.UTF8.GetBytes(mensaje.Payload)),
                         cancellationToken).ConfigureAwait(false);
 
-                    // Si el proceso muere justo aquí, el mensaje se publicará otra vez: por eso los consumidores tienen inbox.
+                    // Si el proceso muere justo aquí, el mensaje se publicará otra vez: por eso los consumidores tienen inbox. Lucho
                     mensaje.MarcarPublicado(timeProvider.GetUtcNow());
                     LogPublicado(logger, mensaje.RoutingKey, mensaje.Id, mensaje.CorrelationId);
                 }

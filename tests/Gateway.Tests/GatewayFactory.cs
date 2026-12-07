@@ -6,10 +6,6 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Gateway.Tests;
 
-/// <summary>
-/// Gateway real en memoria, con su propia llave de prueba y destinos que no existen:
-/// así se prueba solo lo que hace el Gateway (autenticación, límites) sin servicios detrás.
-/// </summary>
 public sealed class GatewayFactory : WebApplicationFactory<Program>
 {
     private readonly RSA _rsa = RSA.Create(2048);
@@ -32,7 +28,6 @@ public sealed class GatewayFactory : WebApplicationFactory<Program>
         builder.UseSetting("Jwt:RutaLlavePublica", _rutaPublica);
         foreach (var cluster in new[] { "auth", "control", "carga-masiva" })
         {
-            // Puerto 1: nadie escucha ahí. El Gateway responde 502 si deja pasar la petición.
             builder.UseSetting($"ReverseProxy:Clusters:{cluster}:Destinations:principal:Address", "http://127.0.0.1:1");
         }
     }

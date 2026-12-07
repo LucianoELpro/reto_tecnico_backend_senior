@@ -3,10 +3,6 @@ using Microsoft.Extensions.Logging;
 
 namespace BuildingBlocks.Application.Cqrs.Decorators;
 
-/// <summary>
-/// Mensajes de log compartidos por los decoradores de logging. <c>LoggerMessage</c> genera el código
-/// en compilación: sin boxing ni parseo de la plantilla en cada llamada.
-/// </summary>
 internal static partial class RequestLog
 {
     [LoggerMessage(Level = LogLevel.Information, Message = "{Request} completado en {DurationMs:0.0} ms")]

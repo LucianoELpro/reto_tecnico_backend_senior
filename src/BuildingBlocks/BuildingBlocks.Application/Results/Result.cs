@@ -1,6 +1,5 @@
 namespace BuildingBlocks.Application.Results;
 
-/// <summary>Resultado de una operación sin valor de retorno: éxito o un <see cref="Error"/>.</summary>
 public class Result
 {
     protected Result(bool isSuccess, Error? error)
@@ -30,7 +29,6 @@ public class Result
     public static Result Failure(Error error) => new(false, error);
 }
 
-/// <summary>Resultado con valor. Leer <see cref="Value"/> de un fallo es un bug y lanza excepción.</summary>
 public sealed class Result<T> : Result
 {
     private readonly T? _value;
@@ -47,7 +45,7 @@ public sealed class Result<T> : Result
         ? _value!
         : throw new InvalidOperationException($"No se puede leer el valor de un resultado fallido ({Error!.Code}).");
 
-    // CA1000: Result<T>.Success/Failure es la forma más legible de crear el resultado en los handlers.
+    // CA1000: Result<T>.Success/Failure es la forma más legible de crear el resultado en los handlers. Lucho
 #pragma warning disable CA1000
     public static Result<T> Success(T value) => new(value);
 

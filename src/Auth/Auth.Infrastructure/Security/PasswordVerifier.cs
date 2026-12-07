@@ -4,10 +4,6 @@ using Microsoft.AspNetCore.Identity;
 
 namespace Auth.Infrastructure.Security;
 
-/// <summary>
-/// Contraseñas con <see cref="PasswordHasher{TUser}"/> de ASP.NET Identity (PBKDF2, lento a propósito).
-/// Si el usuario no existe, verifica contra un hash de relleno para tardar lo mismo.
-/// </summary>
 internal sealed class PasswordVerifier : IPasswordVerifier
 {
     private readonly PasswordHasher<Usuario> _hasher = new();
@@ -21,6 +17,5 @@ internal sealed class PasswordVerifier : IPasswordVerifier
         return usuario is not null && resultado != PasswordVerificationResult.Failed;
     }
 
-    // El hasher por defecto no usa el usuario para calcular el hash.
     public string Hashear(string password) => _hasher.HashPassword(null!, password);
 }

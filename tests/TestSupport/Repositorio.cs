@@ -1,6 +1,5 @@
 namespace TestSupport;
 
-/// <summary>Ubica archivos del repositorio (scripts, muestras) desde la carpeta bin de las pruebas.</summary>
 public static class Repositorio
 {
     public static string Ruta(string relativa)

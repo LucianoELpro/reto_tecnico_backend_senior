@@ -11,7 +11,6 @@ const ETIQUETAS: Record<EstadoCarga, string> = {
   Fallida: 'Fallida',
 }
 
-/** El estado de una carga con su color. Se usa en el historial y en el detalle. */
 export function EstadoBadge({ estado }: { estado: EstadoCarga }) {
   return <span className={`estado estado-${estado}`}>{ETIQUETAS[estado] ?? estado}</span>
 }

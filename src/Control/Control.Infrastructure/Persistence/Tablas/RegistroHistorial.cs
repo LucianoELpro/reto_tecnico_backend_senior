@@ -1,9 +1,5 @@
 namespace Control.Infrastructure.Persistence.Tablas;
 
-/// <summary>
-/// Fila de control.carga_estado_historial. Solo existe para que EF cree la tabla:
-/// la escribe el procedimiento de transición y la leen las consultas (Dapper).
-/// </summary>
 internal sealed class RegistroHistorial
 {
     public long Id { get; set; }

@@ -1,7 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Infraestructura real para pruebas de integración (PostgreSQL y RabbitMQ en contenedores). -->
-
   <PropertyGroup>
     <IsPackable>false</IsPackable>
   </PropertyGroup>

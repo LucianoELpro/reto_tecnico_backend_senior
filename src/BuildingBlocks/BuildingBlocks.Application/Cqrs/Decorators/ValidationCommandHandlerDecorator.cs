@@ -4,7 +4,6 @@ using FluentValidation;
 
 namespace BuildingBlocks.Application.Cqrs.Decorators;
 
-/// <summary>Valida el comando antes de que llegue al handler; si es inválido, corta aquí (OCP).</summary>
 internal sealed class ValidationCommandHandlerDecorator<TCommand, TResult>(
     ICommandHandler<TCommand, TResult> inner,
     IEnumerable<IValidator<TCommand>> validators)

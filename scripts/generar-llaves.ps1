@@ -1,14 +1,3 @@
-<#
-.SYNOPSIS
-    Genera el par de llaves RSA con que Auth firma los JWT.
-.DESCRIPTION
-    Crea secrets/jwt-privada.pem (solo la usa Auth para firmar) y secrets/jwt-publica.pem
-    (la usan los demás servicios para verificar). La carpeta secrets/ está en .gitignore.
-    Usa openssl; en Windows viene incluido con Git.
-.EXAMPLE
-    ./scripts/generar-llaves.ps1
-    ./scripts/generar-llaves.ps1 -Forzar   # reemplaza las existentes (invalida los tokens emitidos)
-#>
 [CmdletBinding()]
 param([switch]$Forzar)
 

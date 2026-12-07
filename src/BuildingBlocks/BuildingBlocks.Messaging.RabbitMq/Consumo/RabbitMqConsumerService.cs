@@ -14,13 +14,6 @@ using RabbitMQ.Client.Events;
 
 namespace BuildingBlocks.Messaging.RabbitMq.Consumo;
 
-/// <summary>
-/// Consumidor genérico de una cola:
-/// - Ack manual: el mensaje se confirma solo cuando el trabajo terminó. Si el proceso muere antes, RabbitMQ lo reentrega.
-/// - Inbox: si el MessageId ya se procesó, se confirma sin repetir nada.
-/// - Falla: se reenvía a {cola}.reintento (espera 10 s) con x-intentos + 1. Al agotar los intentos va a {cola}.dlq.
-/// - prefetch 1: cada réplica toma un mensaje a la vez; con 3 réplicas se reparten el trabajo.
-/// </summary>
 internal sealed partial class RabbitMqConsumerService<T, TContext>(
     string cola,
     ConexionRabbitMq conexion,
@@ -35,7 +28,6 @@ internal sealed partial class RabbitMqConsumerService<T, TContext>(
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        // RabbitMQ puede tardar en estar listo: se reintenta conectar hasta lograrlo.
         while (!stoppingToken.IsCancellationRequested)
         {
             try
@@ -54,7 +46,7 @@ internal sealed partial class RabbitMqConsumerService<T, TContext>(
             {
                 return;
             }
-#pragma warning disable CA1031 // Se reintenta la conexión; el servicio no debe morir.
+#pragma warning disable CA1031 // Se reintenta la conexión; el servicio no debe morir. Lucho
             catch (Exception ex)
 #pragma warning restore CA1031
             {
@@ -75,11 +67,9 @@ internal sealed partial class RabbitMqConsumerService<T, TContext>(
     {
         await ProcesarAsync(entrega.BasicProperties, entrega.Body, cancellationToken).ConfigureAwait(false);
 
-        // Procesado, duplicado, reenviado a reintento o a la DLQ: en todos los casos este mensaje ya tiene destino.
         await _canal!.BasicAckAsync(entrega.DeliveryTag, multiple: false, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>Procesa un mensaje y decide su destino. Devuelve qué pasó (para logs y pruebas).</summary>
     internal async Task<ResultadoConsumo> ProcesarAsync(
         IReadOnlyBasicProperties propiedades, ReadOnlyMemory<byte> cuerpo, CancellationToken cancellationToken)
     {
@@ -92,7 +82,6 @@ internal sealed partial class RabbitMqConsumerService<T, TContext>(
 
         if (sobre is null)
         {
-            // Un mensaje ilegible no mejora reintentando: directo a la DLQ.
             LogIlegible(logger, cola);
             await ReenviarAsync(Topologia.ColaDlq(cola), propiedades, cuerpo, Intentos(propiedades), cancellationToken).ConfigureAwait(false);
             return ResultadoConsumo.Dlq;
@@ -122,7 +111,7 @@ internal sealed partial class RabbitMqConsumerService<T, TContext>(
         {
             throw;
         }
-#pragma warning disable CA1031 // Cualquier fallo del handler se gestiona con reintento o DLQ.
+#pragma warning disable CA1031 // Cualquier fallo del handler se gestiona con reintento o DLQ. Lucho
         catch (Exception ex)
 #pragma warning restore CA1031
         {
@@ -155,7 +144,7 @@ internal sealed partial class RabbitMqConsumerService<T, TContext>(
                 }
             }
         }
-#pragma warning disable CA1031 // El mensaje ya está a salvo en la DLQ; este paso es lo mejor que se puede hacer.
+#pragma warning disable CA1031 // El mensaje ya está a salvo en la DLQ; este paso es lo mejor que se puede hacer. Lucho
         catch (Exception ex)
 #pragma warning restore CA1031
         {
@@ -165,7 +154,6 @@ internal sealed partial class RabbitMqConsumerService<T, TContext>(
 
     private Task ReenviarAsync(
         string colaDestino, IReadOnlyBasicProperties propiedades, ReadOnlyMemory<byte> cuerpo, int intentos, CancellationToken cancellationToken) =>
-        // Exchange por defecto (""): la routing key es el nombre exacto de la cola destino.
         publisher.PublicarAsync(
             new MensajeSaliente(
                 string.Empty,

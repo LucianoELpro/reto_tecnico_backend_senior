@@ -9,7 +9,6 @@ using CargaMasiva.Application.Queries.ObtenerResumen;
 
 namespace CargaMasiva.Api.Endpoints;
 
-/// <summary>Consultas del resultado de una carga. El usuario sale del token: solo se ven cargas propias.</summary>
 internal static class ConsultasCargaEndpoints
 {
     public static IEndpointRouteBuilder MapConsultasCargaEndpoints(this IEndpointRouteBuilder app)

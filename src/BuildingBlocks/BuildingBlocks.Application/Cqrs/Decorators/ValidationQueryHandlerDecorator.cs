@@ -4,7 +4,6 @@ using FluentValidation;
 
 namespace BuildingBlocks.Application.Cqrs.Decorators;
 
-/// <summary>Valida la consulta (p. ej. página o filtros) antes de que llegue al handler.</summary>
 internal sealed class ValidationQueryHandlerDecorator<TQuery, TResult>(
     IQueryHandler<TQuery, TResult> inner,
     IEnumerable<IValidator<TQuery>> validators)

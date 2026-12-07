@@ -6,10 +6,6 @@ using Npgsql;
 
 namespace CargaMasiva.Infrastructure.Persistence.Lectura;
 
-/// <summary>
-/// Consultas de solo lectura. La propiedad de la carga se comprueba con resumen_carga.usuario:
-/// si la carga no es del usuario del token, se responde como si no existiera.
-/// </summary>
 internal sealed class LecturaCargaDapper(NpgsqlDataSource dataSource) : ILecturaCarga
 {
     private const string EsDelUsuario = "EXISTS (SELECT 1 FROM carga.resumen_carga WHERE id_carga = @idCarga AND usuario = @usuario)";

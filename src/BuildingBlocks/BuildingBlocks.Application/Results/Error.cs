@@ -1,9 +1,5 @@
 namespace BuildingBlocks.Application.Results;
 
-/// <summary>
-/// Fallo esperado del negocio. <paramref name="Details"/> lleva los errores por campo
-/// cuando el fallo es de validación (campo → mensajes).
-/// </summary>
 public sealed record Error(
     string Code,
     string Message,

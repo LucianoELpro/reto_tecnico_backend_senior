@@ -21,7 +21,6 @@ namespace Control.Infrastructure.DependencyInjection;
 
 public static class ControlInfrastructureExtensions
 {
-    /// <summary>Implementaciones de los puertos de Control.Application: PostgreSQL, SeaweedFS y RabbitMQ.</summary>
     public static IServiceCollection AddControlInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         var connectionString = configuration.GetConnectionString("Control")
@@ -32,7 +31,6 @@ public static class ControlInfrastructureExtensions
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
-        // Escritura (EF Core) y lectura (Dapper) sobre el mismo esquema.
         DapperPostgres.Configurar();
         services.AddDbContext<ControlDbContext>(o => ControlDbContext.Configurar(o, connectionString));
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<ControlDbContext>());
@@ -42,8 +40,6 @@ public static class ControlInfrastructureExtensions
         services.AddScoped<ILecturaCargas, LecturaCargasDapper>();
         services.AddScoped<ITrazabilidadCarga, TrazabilidadCargaDapper>();
 
-        // Almacenamiento de archivos con resiliencia estándar:
-        // reintentos (espera exponencial con azar), circuit breaker y timeout por intento y total.
         services.AddOptions<SeaweedFsOptions>()
             .Bind(configuration.GetSection(SeaweedFsOptions.Seccion))
             .ValidateDataAnnotations()
@@ -59,7 +55,6 @@ public static class ControlInfrastructureExtensions
                 o.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(45);
             });
 
-        // Mensajería: el outbox se publica en segundo plano.
         services.AddRabbitMq(configuration);
         services.AddOutboxPublisher<ControlDbContext>(configuration);
 
@@ -68,7 +63,6 @@ public static class ControlInfrastructureExtensions
         return services;
     }
 
-    /// <summary>Migra el esquema "control" (con candado entre réplicas).</summary>
     public static async Task InicializarBaseDeDatosAsync(this IServiceProvider services, CancellationToken cancellationToken)
     {
         var scope = services.CreateAsyncScope();

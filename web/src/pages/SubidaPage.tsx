@@ -5,7 +5,6 @@ import { formatearBytes } from '../formato'
 
 const TAMANO_MAXIMO = 10 * 1024 * 1024
 
-/** Valida antes de enviar: mejor avisar ya que esperar el 400 de la API (que igual valida). */
 function validar(archivo: File): string | null {
   if (!archivo.name.toLowerCase().endsWith('.xlsx')) {
     return 'Solo se aceptan archivos Excel (.xlsx).'

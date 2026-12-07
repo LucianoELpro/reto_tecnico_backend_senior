@@ -9,7 +9,6 @@ namespace BuildingBlocks.Web.DependencyInjection;
 
 public static class JwtVerificacionExtensions
 {
-    /// <summary>Valida el JWT de Auth (firma RS256, emisor, audiencia y vencimiento) con la llave pública.</summary>
     public static IServiceCollection AddJwtVerificacion(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddOptions<JwtVerificacionOptions>()
@@ -23,7 +22,6 @@ public static class JwtVerificacionExtensions
         services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
             .Configure<IOptions<JwtVerificacionOptions>, LlaveDeVerificacion>((bearer, jwt, llave) =>
             {
-                // Conserva los nombres de los claims tal cual vienen (sub, email, permisos).
                 bearer.MapInboundClaims = false;
                 bearer.TokenValidationParameters = new TokenValidationParameters
                 {

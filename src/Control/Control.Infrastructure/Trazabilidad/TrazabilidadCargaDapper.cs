@@ -7,7 +7,6 @@ using Npgsql;
 
 namespace Control.Infrastructure.Trazabilidad;
 
-/// <summary>Llama al procedimiento control.sp_transicionar_estado: la única forma de cambiar un estado.</summary>
 internal sealed class TrazabilidadCargaDapper(NpgsqlDataSource dataSource) : ITrazabilidadCarga
 {
     public async Task<Result> TransicionarAsync(long idCarga, EstadoCarga nuevo, string origen, string? detalle, CancellationToken cancellationToken)

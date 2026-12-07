@@ -202,12 +202,12 @@ BEGIN
             RETURN;
         END IF;
 
-        -- Bloque con EXCEPTION = subtransacción: si un INSERT choca, se deshacen TODOS los de este bloque.
+        -- Bloque con EXCEPTION = subtransacción: si un INSERT choca, se deshacen TODOS los de este bloque. Lucho
         BEGIN
-            -- Orden fijo: dos cargas con [01, 02] y [02, 01] no se bloquean mutuamente (sin deadlock).
+            -- Orden fijo: dos cargas con [01, 02] y [02, 01] no se bloquean mutuamente (sin deadlock). Lucho
             FOR v_periodo IN SELECT DISTINCT p FROM unnest(p_periodos) AS p ORDER BY p LOOP
                 -- Si otra carga tiene el periodo Activa, el índice único parcial hace esperar
-                -- este INSERT hasta que la otra termine, y luego lo rechaza con unique_violation.
+                -- este INSERT hasta que la otra termine, y luego lo rechaza con unique_violation. Lucho
                 INSERT INTO carga.carga_periodo (id_carga, periodo, estado, creado_en)
                 VALUES (p_id_carga, v_periodo, 'Activa', now());
             END LOOP;
@@ -262,7 +262,6 @@ BEGIN
         v_insertadas integer;
         v_existentes integer;
     BEGIN
-        -- FOR UPDATE: si dos réplicas consolidan la misma carga a la vez, la segunda espera y luego ve el resultado.
         SELECT insertadas, existentes INTO v_insertadas, v_existentes
         FROM carga.resumen_carga
         WHERE id_carga = p_id_carga
@@ -349,4 +348,3 @@ BEGIN
     END IF;
 END $EF$;
 COMMIT;
-

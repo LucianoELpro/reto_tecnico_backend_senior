@@ -6,7 +6,6 @@ namespace BuildingBlocks.Persistence.DependencyInjection;
 
 public static class MensajeriaModelBuilderExtensions
 {
-    /// <summary>Tabla "outbox" en el esquema del servicio. El índice parcial hace barata la búsqueda de pendientes.</summary>
     public static ModelBuilder ConfigurarOutbox(this ModelBuilder modelBuilder)
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);
@@ -24,7 +23,6 @@ public static class MensajeriaModelBuilderExtensions
         return modelBuilder;
     }
 
-    /// <summary>Tabla "inbox": un MessageId por fila. La clave primaria impide procesar dos veces el mismo mensaje.</summary>
     public static ModelBuilder ConfigurarInbox(this ModelBuilder modelBuilder)
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);

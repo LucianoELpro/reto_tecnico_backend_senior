@@ -1,10 +1,5 @@
 namespace Auth.Domain.RefreshTokens;
 
-/// <summary>
-/// Refresh token con rotación. Solo se guarda su hash: si roban la base, no roban sesiones.
-/// Todos los tokens nacidos de un mismo login comparten <see cref="FamiliaId"/>; si uno ya rotado
-/// se vuelve a usar, alguien lo robó y se revoca la familia entera.
-/// </summary>
 public sealed class RefreshToken
 {
     public static readonly TimeSpan Vigencia = TimeSpan.FromDays(7);
@@ -18,7 +13,6 @@ public sealed class RefreshToken
         ExpiraEn = ahora + Vigencia;
     }
 
-    // Lo usa EF Core (tarea 1.3).
     private RefreshToken() => TokenHash = null!;
 
     public long Id { get; private set; }
@@ -39,7 +33,6 @@ public sealed class RefreshToken
 
     public bool FueRevocado => RevocadoEn is not null;
 
-    /// <summary>Primer token de una familia nueva (un login).</summary>
     public static RefreshToken Emitir(string tokenHash, long usuarioId, Guid familiaId, DateTimeOffset ahora)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(tokenHash);
@@ -48,7 +41,6 @@ public sealed class RefreshToken
 
     public bool EstaActivo(DateTimeOffset ahora) => !FueRevocado && ahora < ExpiraEn;
 
-    /// <summary>Retira este token y devuelve su sucesor, de la misma familia.</summary>
     public RefreshToken Rotar(string nuevoHash, DateTimeOffset ahora)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(nuevoHash);

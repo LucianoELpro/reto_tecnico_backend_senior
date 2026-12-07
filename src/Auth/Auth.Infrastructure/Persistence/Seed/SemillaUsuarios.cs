@@ -6,10 +6,6 @@ using Microsoft.Extensions.Options;
 
 namespace Auth.Infrastructure.Persistence.Seed;
 
-/// <summary>
-/// Usuarios de demostración del reto. Solo corre si "Semilla:Habilitada" es true y la tabla está vacía,
-/// así que reiniciar el servicio no los duplica ni pisa cambios.
-/// </summary>
 internal sealed partial class SemillaUsuarios(
     AuthDbContext db,
     PasswordVerifier passwords,

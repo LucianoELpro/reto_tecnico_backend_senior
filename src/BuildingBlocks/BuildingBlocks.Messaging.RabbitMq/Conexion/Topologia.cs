@@ -2,14 +2,6 @@ using RabbitMQ.Client;
 
 namespace BuildingBlocks.Messaging.RabbitMq.Conexion;
 
-/// <summary>
-/// Exchange, colas y enlaces del sistema. Declararlos es idempotente: cada servicio los declara al conectarse
-/// y así nadie publica a una cola que aún no existe.
-///
-/// Por cada cola de trabajo hay dos más:
-///   {cola}.reintento → espera 10 s (TTL) y devuelve el mensaje a {cola}.
-///   {cola}.dlq       → mensajes que agotaron los reintentos; se revisan a mano.
-/// </summary>
 public static class Topologia
 {
     public const string Exchange = "cargas.topic";
@@ -41,7 +33,6 @@ public static class Topologia
                 .ConfigureAwait(false);
             await canal.QueueBindAsync(cola, Exchange, routingKey, cancellationToken: cancellationToken).ConfigureAwait(false);
 
-            // Cola de espera: nadie la consume. Al vencer el TTL, RabbitMQ manda el mensaje de vuelta a la cola principal.
             await canal.QueueDeclareAsync(
                 ColaReintento(cola), durable: true, exclusive: false, autoDelete: false,
                 arguments: new Dictionary<string, object?>(StringComparer.Ordinal)

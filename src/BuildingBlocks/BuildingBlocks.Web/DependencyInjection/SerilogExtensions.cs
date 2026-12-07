@@ -7,10 +7,6 @@ namespace BuildingBlocks.Web.DependencyInjection;
 
 public static class SerilogExtensions
 {
-    /// <summary>
-    /// Logs en JSON por consola (lo que leen Docker y Kubernetes), con el CorrelationId
-    /// y el nombre del servicio en cada línea. Niveles ajustables en la sección "Serilog" de la configuración.
-    /// </summary>
     public static WebApplicationBuilder AddSerilogJson(this WebApplicationBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);

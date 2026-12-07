@@ -1,8 +1,6 @@
 import { api } from './cliente'
 import type { CargaDetalle, CargaResumen, Fallido, Paginado, Registro, ResumenCarga } from './tipos'
 
-// Una función por endpoint del Gateway: las pantallas no arman URLs a mano.
-
 export function subirCarga(archivo: File): Promise<{ idCarga: number }> {
   const formulario = new FormData()
   formulario.append('archivo', archivo)

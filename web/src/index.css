@@ -1,4 +1,3 @@
-/* Paleta sobria de herramienta de trabajo: fondo blanco, tinta casi negra, un azul de acción. */
 :root {
   color-scheme: light;
   --fondo: #f6f7f9;
@@ -67,7 +66,6 @@ a {
   gap: 16px;
 }
 
-/* ---------- Cabecera ---------- */
 .cabecera {
   background: var(--superficie);
   border-bottom: 1px solid var(--borde);
@@ -111,7 +109,6 @@ a {
   font-size: 0.9rem;
 }
 
-/* ---------- Formularios y botones ---------- */
 label {
   display: grid;
   gap: 4px;
@@ -178,7 +175,6 @@ a:focus-visible {
   margin: 0;
 }
 
-/* ---------- Login ---------- */
 .pantalla-login {
   min-height: 100vh;
   display: grid;
@@ -202,7 +198,6 @@ a:focus-visible {
   text-align: center;
 }
 
-/* ---------- Estado ---------- */
 .estado {
   display: inline-block;
   font-size: 0.8rem;
@@ -243,7 +238,6 @@ a:focus-visible {
   color: var(--error);
 }
 
-/* ---------- Tablas ---------- */
 .desplazable {
   overflow-x: auto;
 }
@@ -296,7 +290,6 @@ th {
   font-size: 0.85rem;
 }
 
-/* ---------- Subida ---------- */
 .zona-archivo {
   border: 2px dashed var(--borde);
   border-radius: var(--radio);
@@ -317,7 +310,6 @@ th {
   font-weight: 600;
 }
 
-/* ---------- Detalle ---------- */
 .titulo-detalle {
   display: flex;
   justify-content: space-between;

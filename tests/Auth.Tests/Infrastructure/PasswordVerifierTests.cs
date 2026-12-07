@@ -35,6 +35,6 @@ public sealed class PasswordVerifierTests
         var hash = _verificador.Hashear("Secreta1!");
 
         hash.ShouldNotContain("Secreta1!");
-        hash.ShouldNotBe(_verificador.Hashear("Secreta1!")); // sal aleatoria
+        hash.ShouldNotBe(_verificador.Hashear("Secreta1!"));
     }
 }

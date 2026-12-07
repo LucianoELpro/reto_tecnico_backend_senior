@@ -1,11 +1,8 @@
-# Se construye desde la raíz del repo: docker build -f src/Notificaciones/Notificaciones.Worker/Dockerfile .
+# Se construye desde la raíz del repo: docker build -f src/Notificaciones/Notificaciones.Worker/Dockerfile . Lucho
 
-# ---------- Etapa 1: compilar con el SDK completo ----------
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
-# Primero solo los .csproj y las reglas comunes: si no cambian, Docker reutiliza la capa del restore.
-# .editorconfig: mismas reglas del analizador que en local (TreatWarningsAsErrors).
 COPY .editorconfig Directory.Build.props Directory.Packages.props ./
 COPY src/BuildingBlocks/BuildingBlocks.Application/BuildingBlocks.Application.csproj               src/BuildingBlocks/BuildingBlocks.Application/
 COPY src/BuildingBlocks/BuildingBlocks.Web/BuildingBlocks.Web.csproj                               src/BuildingBlocks/BuildingBlocks.Web/
@@ -20,12 +17,10 @@ RUN dotnet restore src/Notificaciones/Notificaciones.Worker/Notificaciones.Worke
 COPY src/ src/
 RUN dotnet publish src/Notificaciones/Notificaciones.Worker/Notificaciones.Worker.csproj -c Release -o /app --no-restore
 
-# ---------- Etapa 2: imagen final, solo el runtime de ASP.NET ----------
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 COPY --from=build /app .
 
-# Usuario sin privilegios que ya trae la imagen oficial (nunca root).
 USER $APP_UID
 EXPOSE 8080
 ENTRYPOINT ["dotnet", "Notificaciones.Worker.dll"]

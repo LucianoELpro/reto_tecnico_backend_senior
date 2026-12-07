@@ -10,8 +10,7 @@ services:
       CARGA_DB_PASSWORD: ${CARGA_DB_PASSWORD}
       NOTIFICACION_DB_PASSWORD: ${NOTIFICACION_DB_PASSWORD}
     ports:
-      # 5433 en el host: el 5432 suele estar ocupado por un PostgreSQL instalado en la máquina.
-      # Dentro de Docker los servicios siguen usando postgres:5432.
+      # 5433 en el host: el 5432 suele estar ocupado por un PostgreSQL instalado en la máquina. Lucho
       - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -64,21 +63,18 @@ services:
       context: .
       dockerfile: src/Auth/Auth.Api/Dockerfile
     environment:
-      # Entorno local de demostración: habilita la interfaz Scalar en /scalar/v1.
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__Auth: Host=postgres;Port=5432;Database=reto;Username=auth_svc;Password=${AUTH_DB_PASSWORD};Gss Encryption Mode=Disable
       Jwt__RutaLlavePrivada: /run/secrets/jwt-privada.pem
-      # Usuarios de demostración: contraseñas desde .env, nunca en el código.
       Semilla__Habilitada: "true"
       Semilla__PasswordCargador: ${SEMILLA_PASSWORD_CARGADOR}
       Semilla__PasswordLector: ${SEMILLA_PASSWORD_LECTOR}
       # Solo se acepta X-Forwarded-For (IP real del cliente) si la petición viene del Gateway (IP fija).
-      # Quien llegue por otro lado (p. ej. el puerto 5001 desde el host) no puede inventarse una IP.
+      # Quien llegue por otro lado (p. ej. el puerto 5001 desde el host) no puede inventarse una IP. Lucho
       ForwardedHeaders__RedesConfiables__0: 172.30.255.10/32
     ports:
       - "5001:8080"
     volumes:
-      # Solo lectura: el contenedor puede usar la llave, pero no modificarla.
       - ./secrets/jwt-privada.pem:/run/secrets/jwt-privada.pem:ro
     depends_on:
       postgres:
@@ -100,7 +96,6 @@ services:
     ports:
       - "5002:8080"
     volumes:
-      # Control también valida el token (defensa en profundidad), solo con la llave pública.
       - ./secrets/jwt-publica.pem:/run/secrets/jwt-publica.pem:ro
     depends_on:
       postgres:
@@ -124,7 +119,7 @@ services:
       RabbitMq__Password: ${RABBITMQ_DEFAULT_PASS}
       ForwardedHeaders__RedesConfiables__0: 172.30.255.10/32
     # Sin puerto publicado en el host: se llega por el Gateway. Así se puede escalar:
-    #   docker compose up -d --scale carga-masiva=3
+    #   docker compose up -d --scale carga-masiva=3 Lucho
     expose:
       - "8080"
     volumes:
@@ -136,7 +131,6 @@ services:
         condition: service_healthy
       seaweedfs:
         condition: service_healthy
-      # El procedimiento de transición lo crea la migración de Control.
       control:
         condition: service_started
 
@@ -149,7 +143,6 @@ services:
       RabbitMq__Host: rabbitmq
       RabbitMq__Usuario: ${RABBITMQ_DEFAULT_USER}
       RabbitMq__Password: ${RABBITMQ_DEFAULT_PASS}
-      # Mailpit: SMTP falso que atrapa los correos y los muestra en http://localhost:8025
       Smtp__Host: mailpit
       Smtp__Puerto: "1025"
       Smtp__UsarTls: "false"
@@ -170,16 +163,14 @@ services:
       dockerfile: src/Gateway/Gateway.Api/Dockerfile
     environment:
       Jwt__RutaLlavePublica: /run/secrets/jwt-publica.pem
-      # Delante del Gateway solo está la web (nginx, IP fija): solo a ella se le cree X-Forwarded-For.
       ForwardedHeaders__RedesConfiables__0: 172.30.255.20/32
     networks:
       default:
         ipv4_address: 172.30.255.10
     ports:
-      # Puerta única para el cliente. (El 8080 del host suele estar ocupado en Windows.)
       - "5000:8080"
     volumes:
-      # El Gateway solo tiene la llave PÚBLICA: verifica tokens, no puede fabricarlos.
+      # El Gateway solo tiene la llave PÚBLICA: verifica tokens, no puede fabricarlos. Lucho
       - ./secrets/jwt-publica.pem:/run/secrets/jwt-publica.pem:ro
     depends_on:
       - auth
@@ -193,7 +184,6 @@ services:
       default:
         ipv4_address: 172.30.255.20
     ports:
-      # Cliente React servido por nginx; reenvía /api/* al Gateway.
       - "3000:8080"
     depends_on:
       - gateway
@@ -206,7 +196,7 @@ volumes:
 networks:
   default:
     # Red fija: el Gateway (172.30.255.10) y la web (172.30.255.20) tienen IP conocida para declararlos
-    # como proxies confiables (ForwardedHeaders). Docker reparte las demás IPs desde el inicio del rango.
+    # como proxies confiables (ForwardedHeaders). Docker reparte las demás IPs desde el inicio del rango. Lucho
     ipam:
       config:
         - subnet: 172.30.0.0/16

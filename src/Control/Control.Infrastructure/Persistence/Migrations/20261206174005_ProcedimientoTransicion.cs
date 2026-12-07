@@ -4,10 +4,6 @@
 
 namespace Control.Infrastructure.Persistence.Migrations
 {
-    /// <summary>
-    /// La única puerta para cambiar el estado de una carga. Nadie hace UPDATE directo:
-    /// Carga Masiva y Notificaciones solo pueden ejecutar este procedimiento.
-    /// </summary>
     public partial class ProcedimientoTransicion : Migration
     {
         /// <inheritdoc />
@@ -21,15 +17,14 @@ namespace Control.Infrastructure.Persistence.Migrations
                     p_detalle      text,
                     INOUT p_resultado text DEFAULT NULL)
                 LANGUAGE plpgsql
-                -- Corre con los permisos del dueño (control_svc): quien lo llama no necesita permisos sobre las tablas.
                 SECURITY DEFINER
-                -- Fija el search_path para que nadie pueda colar sus propias tablas o funciones.
+                -- Fija el search_path para que nadie pueda colar sus propias tablas o funciones. Lucho
                 SET search_path = control, pg_temp
                 AS $$
                 DECLARE
                     v_actual text;
                 BEGIN
-                    -- FOR UPDATE: bloquea la fila hasta terminar; dos transiciones a la vez se ponen en fila.
+                    -- FOR UPDATE: bloquea la fila hasta terminar; dos transiciones a la vez se ponen en fila. Lucho
                     SELECT estado INTO v_actual
                     FROM control.carga_archivo
                     WHERE id = p_id_carga
@@ -40,7 +35,6 @@ namespace Control.Infrastructure.Persistence.Migrations
                         RETURN;
                     END IF;
 
-                    -- Idempotente: un mensaje repetido pide el estado en que ya está y no pasa nada.
                     IF v_actual = p_estado_nuevo THEN
                         p_resultado := 'SIN_CAMBIO';
                         RETURN;
@@ -69,7 +63,6 @@ namespace Control.Infrastructure.Persistence.Migrations
                 $$;
                 """);
 
-            // Por defecto PUBLIC puede ejecutar cualquier procedimiento: se cierra y se abre solo a quien lo necesita.
             migrationBuilder.Sql("""
                 REVOKE ALL ON PROCEDURE control.sp_transicionar_estado(bigint, text, text, text, text) FROM PUBLIC;
                 GRANT USAGE ON SCHEMA control TO carga_svc, notificacion_svc;

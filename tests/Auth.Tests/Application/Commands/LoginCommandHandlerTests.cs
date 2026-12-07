@@ -37,7 +37,7 @@ public sealed class LoginCommandHandlerTests
         result.Value.ExpiraEn.ShouldBe(_reloj.GetUtcNow().AddMinutes(15));
 
         var guardado = _tokens.Tokens.ShouldHaveSingleItem();
-        guardado.TokenHash.ShouldBe("hash:refresh-1"); // nunca el token en claro
+        guardado.TokenHash.ShouldBe("hash:refresh-1");
         guardado.EstaActivo(_reloj.GetUtcNow()).ShouldBeTrue();
         _uow.Guardados.ShouldBe(1);
     }
@@ -61,9 +61,7 @@ public sealed class LoginCommandHandlerTests
             new LoginCommand("nadie@reto.local", FakePasswordVerifier.PasswordCorrecta),
             TestContext.Current.CancellationToken);
 
-        // Mismo error que con password incorrecto: no revela si el correo existe.
         result.Error.ShouldBe(AuthErrors.CredencialesInvalidas);
-        // Y se verifica igual, para que el tiempo de respuesta tampoco lo revele.
         _verificador.Llamadas.ShouldBe(1);
     }
 }

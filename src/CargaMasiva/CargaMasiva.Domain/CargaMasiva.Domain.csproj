@@ -1,5 +1,3 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- El dominio no depende de nada: no sabe de Excel ni de base de datos. Recibe textos y devuelve un resultado. -->
-
 </Project>

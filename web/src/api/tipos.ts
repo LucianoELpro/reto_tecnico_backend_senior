@@ -1,5 +1,3 @@
-// Contratos de la API tal como los devuelve el Gateway (JSON en camelCase).
-
 export type EstadoCarga =
   | 'Pendiente'
   | 'EnProceso'
@@ -10,7 +8,6 @@ export type EstadoCarga =
   | 'Bloqueada'
   | 'Fallida'
 
-/** Estados en los que la carga ya no cambia: se deja de consultar. */
 export const ESTADOS_FINALES: readonly EstadoCarga[] = ['Notificado', 'Rechazada', 'Bloqueada', 'Fallida']
 
 export interface Tokens {
@@ -70,7 +67,6 @@ export interface Fallido {
   datos: Record<string, string | null>
 }
 
-/** ProblemDetails (RFC 9457): así responde la API todos sus errores. */
 export interface Problema {
   title?: string
   detail?: string

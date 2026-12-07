@@ -15,7 +15,6 @@ internal sealed class JwtTokenGenerator(LlaveDeFirma llave, IOptions<JwtOptions>
 {
     public const string ClaimPermisos = "permisos";
 
-    // 64 bytes aleatorios = 512 bits: imposible de adivinar por fuerza bruta.
     private const int BytesRefresh = 64;
 
     private static readonly JsonWebTokenHandler Handler = new();
@@ -41,7 +40,6 @@ internal sealed class JwtTokenGenerator(LlaveDeFirma llave, IOptions<JwtOptions>
                 [JwtRegisteredClaimNames.Sub] = usuario.Id.ToString(CultureInfo.InvariantCulture),
                 [JwtRegisteredClaimNames.Email] = usuario.Correo,
                 [JwtRegisteredClaimNames.Jti] = Guid.CreateVersion7().ToString(),
-                // Siempre un arreglo JSON, aunque tenga 0 o 1 permiso: el consumidor no tiene que adivinar el tipo.
                 [ClaimPermisos] = usuario.Permisos.ToArray(),
             },
         };
@@ -51,7 +49,6 @@ internal sealed class JwtTokenGenerator(LlaveDeFirma llave, IOptions<JwtOptions>
 
     public string GenerarRefresh() => Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(BytesRefresh));
 
-    // SHA-256 basta: el refresh ya es aleatorio y largo, no hace falta un hash lento como con las contraseñas.
     public string Hashear(string refreshToken)
     {
         ArgumentNullException.ThrowIfNull(refreshToken);

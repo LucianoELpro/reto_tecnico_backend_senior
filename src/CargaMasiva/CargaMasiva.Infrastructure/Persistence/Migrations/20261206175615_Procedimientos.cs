@@ -4,19 +4,11 @@
 
 namespace CargaMasiva.Infrastructure.Persistence.Migrations
 {
-    /// <summary>
-    /// Procedimientos de Carga Masiva: reservar, confirmar y liberar periodos, y consolidar productos.
-    /// Todos son idempotentes: si el mismo mensaje llega dos veces, la segunda vez no cambia nada.
-    /// </summary>
     public partial class Procedimientos : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            // Reserva TODO O NADA los periodos de una carga.
-            //   RESERVADO: quedaron Activa para esta carga (o ya lo estaban: idempotente).
-            //   RECHAZADA: algún periodo ya fue cargado con éxito antes (Confirmada).
-            //   BLOQUEADA: otra carga está procesando alguno de esos periodos ahora mismo (Activa).
             migrationBuilder.Sql("""
                 CREATE OR REPLACE PROCEDURE carga.sp_reservar_periodos(
                     p_id_carga  bigint,
@@ -40,12 +32,12 @@ namespace CargaMasiva.Infrastructure.Persistence.Migrations
                         RETURN;
                     END IF;
 
-                    -- Bloque con EXCEPTION = subtransacción: si un INSERT choca, se deshacen TODOS los de este bloque.
+                    -- Bloque con EXCEPTION = subtransacción: si un INSERT choca, se deshacen TODOS los de este bloque. Lucho
                     BEGIN
-                        -- Orden fijo: dos cargas con [01, 02] y [02, 01] no se bloquean mutuamente (sin deadlock).
+                        -- Orden fijo: dos cargas con [01, 02] y [02, 01] no se bloquean mutuamente (sin deadlock). Lucho
                         FOR v_periodo IN SELECT DISTINCT p FROM unnest(p_periodos) AS p ORDER BY p LOOP
                             -- Si otra carga tiene el periodo Activa, el índice único parcial hace esperar
-                            -- este INSERT hasta que la otra termine, y luego lo rechaza con unique_violation.
+                            -- este INSERT hasta que la otra termine, y luego lo rechaza con unique_violation. Lucho
                             INSERT INTO carga.carga_periodo (id_carga, periodo, estado, creado_en)
                             VALUES (p_id_carga, v_periodo, 'Activa', now());
                         END LOOP;
@@ -82,10 +74,6 @@ namespace CargaMasiva.Infrastructure.Persistence.Migrations
                 $$;
                 """);
 
-            // Pasa el staging a producto en UNA sentencia por conjuntos (igual de rápido con 200 que con 200 000 filas).
-            //   - Si un código se repite en el archivo, gana la primera fila (menor número de fila).
-            //   - Si el código ya existía en producto, la fila va a registro_fallido con motivo 'Existente'.
-            //   - Idempotente: si la carga ya se consolidó, devuelve los totales guardados sin tocar nada.
             migrationBuilder.Sql("""
                 CREATE OR REPLACE PROCEDURE carga.sp_consolidar_carga(
                     p_id_carga bigint,
@@ -98,7 +86,6 @@ namespace CargaMasiva.Infrastructure.Persistence.Migrations
                     v_insertadas integer;
                     v_existentes integer;
                 BEGIN
-                    -- FOR UPDATE: si dos réplicas consolidan la misma carga a la vez, la segunda espera y luego ve el resultado.
                     SELECT insertadas, existentes INTO v_insertadas, v_existentes
                     FROM carga.resumen_carga
                     WHERE id_carga = p_id_carga

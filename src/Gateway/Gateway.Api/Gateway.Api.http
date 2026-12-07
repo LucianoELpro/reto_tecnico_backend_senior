@@ -1,6 +1,4 @@
-# Prueba en vivo del Gateway. En Visual Studio: entorno "local" y "Enviar solicitud" en orden.
-# Todo entra por la puerta única (5000); el Gateway reenvía a Auth, Control o Carga Masiva.
-# La contraseña sale de {{passwordCargador}} (http-client.env.json.user en la raíz del repo, no se sube).
+# La contraseña sale de {{passwordCargador}} (http-client.env.json.user en la raíz del repo, no se sube). Lucho
 @gateway = http://localhost:5000
 
 ### 1. Login A TRAVÉS del Gateway → 200 (el Gateway lo reenvía a Auth)

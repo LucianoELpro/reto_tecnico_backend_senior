@@ -9,10 +9,6 @@ using Polly.Registry;
 
 namespace Notificaciones.Infrastructure.Smtp;
 
-/// <summary>
-/// Envía con MailKit dentro de un pipeline de resiliencia: reintentos con espera exponencial,
-/// circuit breaker y timeout. Si el SMTP sigue caído, la excepción sube y el mensaje vuelve a la cola de reintento.
-/// </summary>
 internal sealed class MailKitEnviador(IOptions<SmtpOptions> options, ResiliencePipelineProvider<string> pipelines) : IEnviadorCorreo
 {
     public const string Pipeline = "smtp";

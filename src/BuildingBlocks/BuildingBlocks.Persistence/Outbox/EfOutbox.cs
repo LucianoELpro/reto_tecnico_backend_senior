@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BuildingBlocks.Persistence.Outbox;
 
-/// <summary>Agrega el mensaje al DbContext del servicio: se guarda con el mismo SaveChanges que los datos.</summary>
 internal sealed class EfOutbox<TContext>(TContext context) : IOutbox
     where TContext : DbContext
 {

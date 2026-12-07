@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Notificaciones.Application.DependencyInjection;
 using Notificaciones.Infrastructure.DependencyInjection;
 
-// Worker: consume la cola "notificaciones" y envía un correo por cada carga terminada.
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddSerilogJson();

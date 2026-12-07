@@ -3,10 +3,6 @@ using Dapper;
 
 namespace BuildingBlocks.Persistence.Dapper;
 
-/// <summary>
-/// Ajustes de Dapper para PostgreSQL. Npgsql entrega las columnas timestamptz como DateTime (UTC);
-/// los contratos usan DateTimeOffset, así que se convierte aquí una sola vez para todas las consultas.
-/// </summary>
 public static class DapperPostgres
 {
     private static int _configurado;
@@ -18,7 +14,7 @@ public static class DapperPostgres
             return;
         }
 
-        // Dapper trae su propio mapeo de DateTimeOffset y con él ignora los handlers: se quita primero.
+        // Dapper trae su propio mapeo de DateTimeOffset y con él ignora los handlers: se quita primero. Lucho
         SqlMapper.RemoveTypeMap(typeof(DateTimeOffset));
         SqlMapper.RemoveTypeMap(typeof(DateTimeOffset?));
         SqlMapper.AddTypeHandler(new DateTimeOffsetHandler());

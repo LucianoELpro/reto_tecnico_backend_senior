@@ -3,7 +3,6 @@ using DotNet.Testcontainers.Containers;
 
 namespace TestSupport;
 
-/// <summary>Mailpit real: SMTP que atrapa los correos y una API HTTP para consultarlos.</summary>
 public sealed class MailpitReto : IAsyncDisposable
 {
     private readonly IContainer _contenedor = new ContainerBuilder("axllent/mailpit:v1.34.1")

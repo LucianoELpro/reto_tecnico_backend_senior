@@ -6,10 +6,6 @@ using BuildingBlocks.Web.Results;
 
 namespace Auth.Api.Endpoints;
 
-/// <summary>
-/// Solo traducen HTTP ↔ comando. Toda la lógica está en los handlers:
-/// el endpoint recibe el JSON, lo manda por el Dispatcher y convierte el Result en respuesta HTTP.
-/// </summary>
 internal static class AuthEndpoints
 {
     public const string PoliticaLimite = "auth";

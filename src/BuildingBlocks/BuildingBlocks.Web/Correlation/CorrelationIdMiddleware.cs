@@ -4,10 +4,6 @@ using Serilog.Context;
 
 namespace BuildingBlocks.Web.Correlation;
 
-/// <summary>
-/// Lee <c>X-Correlation-Id</c> o genera uno nuevo, lo devuelve en la respuesta
-/// y lo agrega a cada línea de log de la petición.
-/// </summary>
 internal sealed class CorrelationIdMiddleware(RequestDelegate next)
 {
     private const int MaxLength = 64;
@@ -29,7 +25,6 @@ internal sealed class CorrelationIdMiddleware(RequestDelegate next)
         }
     }
 
-    // El valor viene del cliente: se limita largo y caracteres para que no ensucie ni falsee los logs.
     internal static bool IsValid(string value) =>
         value.Length is > 0 and <= MaxLength
         && value.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.');

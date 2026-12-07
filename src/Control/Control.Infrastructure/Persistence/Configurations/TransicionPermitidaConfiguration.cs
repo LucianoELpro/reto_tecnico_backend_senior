@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Control.Infrastructure.Persistence.Configurations;
 
-/// <summary>La máquina de estados como datos: agregar una transición es agregar una fila, no tocar código.</summary>
 internal sealed class TransicionPermitidaConfiguration : IEntityTypeConfiguration<TransicionPermitida>
 {
     private static readonly (EstadoCarga Desde, EstadoCarga[] Hacia)[] Reglas =

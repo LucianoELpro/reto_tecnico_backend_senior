@@ -25,7 +25,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Notificaciones\Notificaciones.Application\Notificaciones.Application.csproj" />
     <ProjectReference Include="..\..\src\Notificaciones\Notificaciones.Infrastructure\Notificaciones.Infrastructure.csproj" />
-    <!-- Solo para migrar el esquema "control" (procedimiento de transición) en las pruebas de integración. -->
     <ProjectReference Include="..\..\src\Control\Control.Infrastructure\Control.Infrastructure.csproj" />
     <ProjectReference Include="..\TestSupport\TestSupport.csproj" />
   </ItemGroup>

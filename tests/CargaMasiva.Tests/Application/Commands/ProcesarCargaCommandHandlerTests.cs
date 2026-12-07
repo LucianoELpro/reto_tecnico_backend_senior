@@ -73,7 +73,6 @@ public sealed class ProcesarCargaCommandHandlerTests
     {
         _lector.FormatoInvalido = true;
 
-        // No lanza excepción: el consumidor confirma el mensaje y no lo reintenta.
         var resultado = await ProcesarAsync();
 
         resultado.Value.ShouldBe(ResultadoProceso.Fallida);

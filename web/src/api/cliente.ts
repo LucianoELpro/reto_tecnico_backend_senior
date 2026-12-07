@@ -1,6 +1,5 @@
 import type { Problema, Tokens } from './tipos'
 
-/** Error de la API con su ProblemDetails, para mostrar un mensaje claro al usuario. */
 export class ErrorApi extends Error {
   readonly status: number
   readonly problema: Problema
@@ -22,15 +21,11 @@ function mensajeDe(status: number, p: Problema): string {
   return p.detail ?? p.title ?? `Error ${status}`
 }
 
-// ---------------------------------------------------------------------------------------------
 // Dónde vive cada token:
 // - access token: SOLO en memoria (esta variable). Un script malicioso (XSS) no lo encuentra
 //   en localStorage, y al recargar la página se pierde.
 // - refresh token: en sessionStorage, para recuperar la sesión al recargar. Se borra al cerrar
-//   la pestaña y Auth lo rota en cada uso (si lo roban y lo usan, se revoca toda la sesión).
-// ---------------------------------------------------------------------------------------------
-// La API va bajo /api: así no choca con las rutas de las pantallas (/cargas/5 es una pantalla y también un endpoint).
-// nginx (Docker) y Vite (desarrollo) quitan el prefijo y reenvían al Gateway.
+//   la pestaña y Auth lo rota en cada uso (si lo roban y lo usan, se revoca toda la sesión). Lucho
 const BASE = '/api'
 const CLAVE_REFRESH = 'reto.refresh'
 let accessToken: string | null = null
@@ -55,7 +50,6 @@ export function hayRefresh(): boolean {
   return sessionStorage.getItem(CLAVE_REFRESH) !== null
 }
 
-/** El AuthContext se suscribe para enterarse si la sesión venció del todo. */
 export function alPerderSesion(callback: () => void): void {
   alCerrarSesion = callback
 }
@@ -68,7 +62,6 @@ async function leerProblema(respuesta: Response): Promise<Problema> {
   }
 }
 
-/** Pide un par de tokens nuevo con el refresh token. Si varias peticiones lo necesitan a la vez, se hace una sola vez. */
 export function renovarSesion(): Promise<boolean> {
   renovando ??= (async () => {
     const refreshToken = sessionStorage.getItem(CLAVE_REFRESH)
@@ -92,10 +85,6 @@ export function renovarSesion(): Promise<boolean> {
   return renovando
 }
 
-/**
- * fetch con el token. Si la API responde 401 (token vencido), renueva la sesión
- * y repite la petición UNA sola vez. Si tampoco funciona, la sesión terminó.
- */
 export async function api<T>(ruta: string, opciones: RequestInit = {}, reintento = true): Promise<T> {
   const headers = new Headers(opciones.headers)
   if (accessToken) {
@@ -118,7 +107,6 @@ export async function api<T>(ruta: string, opciones: RequestInit = {}, reintento
   return (respuesta.status === 204 ? undefined : await respuesta.json()) as T
 }
 
-/** Login sin token previo. */
 export async function iniciarSesion(correo: string, password: string): Promise<Tokens> {
   const respuesta = await fetch(`${BASE}/auth/login`, {
     method: 'POST',

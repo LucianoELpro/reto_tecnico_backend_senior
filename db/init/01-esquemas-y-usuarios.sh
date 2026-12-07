@@ -1,6 +1,4 @@
 #!/bin/sh
-# Se ejecuta solo la primera vez que PostgreSQL crea el volumen.
-# Una base "reto", un esquema por servicio y un usuario dueño solo de su esquema.
 set -e
 
 psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" \

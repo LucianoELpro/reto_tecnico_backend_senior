@@ -3,7 +3,6 @@ using Auth.Domain.Usuarios;
 
 namespace Auth.Tests.Fakes;
 
-/// <summary>Determinista: refresh-1, refresh-2…; el hash es "hash:" + token.</summary>
 internal sealed class FakeTokenGenerator(TimeProvider timeProvider) : ITokenGenerator
 {
     private int _emitidos;

@@ -20,7 +20,6 @@ namespace CargaMasiva.Infrastructure.DependencyInjection;
 
 public static class CargaMasivaInfrastructureExtensions
 {
-    /// <summary>PostgreSQL (EF Core, Dapper y COPY), SeaweedFS, Excel y RabbitMQ (consumidor + outbox).</summary>
     public static IServiceCollection AddCargaMasivaInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         var connectionString = configuration.GetConnectionString("Carga")
@@ -52,7 +51,6 @@ public static class CargaMasivaInfrastructureExtensions
                 o.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(45);
             });
 
-        // Mensajería: consume carga.registrada (con inbox, reintentos y DLQ) y publica carga.finalizada desde el outbox.
         services.AddRabbitMq(configuration);
         services.AddConsumidor<CargaRegistradaMensaje, CargaDbContext>(Topologia.ColaCargaMasiva, configuration);
         services.AddOutboxPublisher<CargaDbContext>(configuration);
@@ -62,7 +60,6 @@ public static class CargaMasivaInfrastructureExtensions
         return services;
     }
 
-    /// <summary>Migra el esquema "carga" (con candado entre réplicas).</summary>
     public static async Task InicializarBaseDeDatosAsync(this IServiceProvider services, CancellationToken cancellationToken)
     {
         var scope = services.CreateAsyncScope();

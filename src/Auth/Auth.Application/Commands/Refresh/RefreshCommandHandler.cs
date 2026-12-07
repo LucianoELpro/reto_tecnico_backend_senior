@@ -29,14 +29,14 @@ public sealed class RefreshCommandHandler(
 
         if (actual.FueRevocado)
         {
-            // Reutilizaron un token ya rotado: lo robaron. Cae toda la cadena, también la del dueño legítimo.
+            // Reutilizaron un token ya rotado: lo robaron. Cae toda la cadena, también la del dueño legítimo. Lucho
             await refreshTokens.RevocarFamiliaAsync(actual.FamiliaId, ahora, cancellationToken).ConfigureAwait(false);
             return AuthErrors.RefreshInvalido;
         }
 
         if (!actual.EstaActivo(ahora))
         {
-            return AuthErrors.RefreshInvalido; // vencido
+            return AuthErrors.RefreshInvalido;
         }
 
         var usuario = await usuarios.ObtenerPorIdAsync(actual.UsuarioId, cancellationToken).ConfigureAwait(false);
@@ -55,7 +55,6 @@ public sealed class RefreshCommandHandler(
         }
         catch (ConcurrencyConflictException)
         {
-            // Dos peticiones rotaron el mismo token a la vez (p. ej. dos pestañas): gana la primera.
             return AuthErrors.RefreshInvalido;
         }
 

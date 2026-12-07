@@ -1,6 +1,5 @@
 namespace CargaMasiva.Domain.Filas.Reglas;
 
-/// <summary>Estado intermedio mientras las reglas limpian la fila. Cada regla lee y completa lo suyo.</summary>
 public sealed class FilaEnLimpieza(FilaCruda cruda)
 {
     public FilaCruda Cruda { get; } = cruda;

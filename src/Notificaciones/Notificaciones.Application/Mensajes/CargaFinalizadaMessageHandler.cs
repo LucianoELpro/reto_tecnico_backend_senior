@@ -5,7 +5,6 @@ using Notificaciones.Application.Common;
 
 namespace Notificaciones.Application.Mensajes;
 
-/// <summary>Puente entre la cola "notificaciones" y el caso de uso. Si falla, lanza para que el consumidor reintente.</summary>
 public sealed class CargaFinalizadaMessageHandler(IDispatcher dispatcher) : IMessageHandler<CargaFinalizadaMensaje>
 {
     public async Task HandleAsync(MessageEnvelope<CargaFinalizadaMensaje> message, CancellationToken cancellationToken)

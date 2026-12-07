@@ -6,10 +6,6 @@ namespace Gateway.Api.DependencyInjection;
 
 internal static class ProxyExtensions
 {
-    /// <summary>
-    /// YARP con las rutas de la sección "ReverseProxy". A cada petición reenviada le pone el
-    /// X-Correlation-Id de esta petición, para seguirla en los logs de todos los servicios.
-    /// </summary>
     public static IServiceCollection AddProxy(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddReverseProxy()
@@ -26,7 +22,7 @@ internal static class ProxyExtensions
                 });
 
                 // Vuelta: YARP copia los headers del servicio y el id quedaría dos veces ("id, id").
-                // Se deja uno solo, el del Gateway.
+                // Se deja uno solo, el del Gateway. Lucho
                 contexto.AddResponseTransform(transformacion =>
                 {
                     transformacion.HttpContext.Response.Headers[CorrelationHeader.Name] = CorrelationIdDe(transformacion.HttpContext);

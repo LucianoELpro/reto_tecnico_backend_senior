@@ -1,4 +1,3 @@
-/** Datos del usuario que vienen dentro del JWT. Se leen sin verificar la firma: eso lo hace la API. */
 export interface Usuario {
   correo: string
   permisos: string[]

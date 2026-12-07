@@ -16,7 +16,7 @@ internal sealed class CargaPeriodoConfiguration : IEntityTypeConfiguration<Carga
         builder.HasIndex(p => p.IdCarga);
 
         // LA regla de concurrencia: como máximo una reserva viva (Activa o Confirmada) por periodo.
-        // La garantiza la base de datos, aunque corran 10 réplicas a la vez.
+        // La garantiza la base de datos, aunque corran 10 réplicas a la vez. Lucho
         builder.HasIndex(p => p.Periodo)
             .IsUnique()
             .HasFilter("estado IN ('Activa', 'Confirmada')")
@@ -62,7 +62,6 @@ internal sealed class RegistroFallidoConfiguration : IEntityTypeConfiguration<Re
         builder.Property(r => r.Id).UseIdentityAlwaysColumn();
         builder.Property(r => r.Motivo).HasMaxLength(500).IsRequired();
         builder.Property(r => r.Datos).HasColumnType("jsonb").IsRequired();
-        // Una fila del archivo aparece como mucho una vez: repetir el proceso no duplica fallidos.
         builder.HasIndex(r => new { r.IdCarga, r.NumeroFila }).IsUnique();
     }
 }

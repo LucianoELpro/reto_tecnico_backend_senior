@@ -13,10 +13,6 @@ using TestSupport;
 
 namespace CargaMasiva.Tests.Infrastructure;
 
-/// <summary>
-/// Un PostgreSQL para todas las pruebas de integración de Carga Masiva, con los esquemas "control" y "carga"
-/// migrados (cada uno con su usuario), igual que en docker-compose.
-/// </summary>
 public sealed class CargaDb : IAsyncLifetime
 {
     private static long _siguienteId = 1_000;
@@ -38,7 +34,6 @@ public sealed class CargaDb : IAsyncLifetime
         await db.MigrarConCandadoAsync(CancellationToken.None);
     }
 
-    // El procedimiento de transición vive en el esquema de Control: se migra con su propio registro DI.
     private async Task MigrarControlAsync()
     {
         var configuracion = new ConfigurationBuilder().AddInMemoryCollection(
@@ -61,7 +56,6 @@ public sealed class CargaDb : IAsyncLifetime
         return await accion(conexion);
     }
 
-    /// <summary>Registra una carga en Control (estado Pendiente), como lo haría la subida.</summary>
     public Task<long> CrearCargaEnControlAsync(string usuario = "ana@reto.local") =>
         ConConexionAsync(
             c => c.ExecuteScalarAsync<long>(
@@ -75,7 +69,6 @@ public sealed class CargaDb : IAsyncLifetime
     public Task<string> EstadoEnControlAsync(long idCarga) =>
         ConConexionAsync(c => c.QuerySingleAsync<string>("SELECT estado FROM control.carga_archivo WHERE id = @idCarga", new { idCarga }), CadenaControl);
 
-    /// <summary>Deja una carga lista para consolidar: filas en staging y su resumen sin consolidar.</summary>
     public Task<int> StagingAsync(long idCarga, params (int Fila, string Codigo, string Periodo)[] filas) =>
         ConConexionAsync(async c =>
         {

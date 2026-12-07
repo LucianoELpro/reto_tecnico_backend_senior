@@ -2,7 +2,6 @@ using Testcontainers.RabbitMq;
 
 namespace TestSupport;
 
-/// <summary>RabbitMQ real en un contenedor, con la misma imagen que docker-compose.</summary>
 public sealed class RabbitMqReto : IAsyncDisposable
 {
     public const string Usuario = "pruebas";
@@ -23,7 +22,6 @@ public sealed class RabbitMqReto : IAsyncDisposable
 
     public Task IniciarAsync(CancellationToken ct = default) => _contenedor.StartAsync(ct);
 
-    /// <summary>Configuración "RabbitMq:*" lista para AddRabbitMq.</summary>
     public IEnumerable<KeyValuePair<string, string?>> Configuracion() =>
     [
         new("RabbitMq:Host", Host),

@@ -2,7 +2,6 @@ namespace CargaMasiva.Application.Abstractions.Persistence;
 
 public interface IConsolidador
 {
-    /// <summary>Pasa el staging a producto. Idempotente: la segunda vez devuelve los mismos totales.</summary>
     Task<ResultadoConsolidacion> ConsolidarAsync(long idCarga, CancellationToken cancellationToken);
 }
 

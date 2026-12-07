@@ -23,7 +23,6 @@ public sealed class MarcarCargaFallidaCommandHandler(
             .TransicionarAsync(command.IdCarga, EstadoCarga.Fallida, OrigenesCarga.CargaMasiva, command.Motivo, cancellationToken)
             .ConfigureAwait(false);
 
-        // Si ya estaba en un estado final (p. ej. Finalizado), no se fuerza nada ni se avisa de nuevo.
         if (transicion.IsFailure)
         {
             return Result<bool>.Success(false);

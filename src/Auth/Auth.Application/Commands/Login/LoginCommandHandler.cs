@@ -8,7 +8,6 @@ using BuildingBlocks.Application.Results;
 
 namespace Auth.Application.Commands.Login;
 
-// Público porque AddCqrs (Scrutor) solo registra clases públicas.
 public sealed class LoginCommandHandler(
     IUsuarioRepository usuarios,
     IRefreshTokenRepository refreshTokens,
@@ -25,7 +24,7 @@ public sealed class LoginCommandHandler(
             .ObtenerPorCorreoAsync(Usuario.NormalizarCorreo(command.Correo), cancellationToken)
             .ConfigureAwait(false);
 
-        // Se verifica aunque el usuario no exista (tiempo constante).
+        // Se verifica aunque el usuario no exista (tiempo constante). Lucho
         if (!passwordVerifier.Verificar(usuario, command.Password) || usuario is null)
         {
             return AuthErrors.CredencialesInvalidas;

@@ -24,7 +24,6 @@ public sealed class RabbitControl : IAsyncLifetime
     public ValueTask DisposeAsync() => Rabbit.DisposeAsync();
 }
 
-/// <summary>Toda la infraestructura real de Control (registro DI incluido) contra PostgreSQL y RabbitMQ en contenedores.</summary>
 public sealed class OutboxPublisherTests(ControlDb db, RabbitControl rabbit) : IClassFixture<RabbitControl>
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -42,7 +41,6 @@ public sealed class OutboxPublisherTests(ControlDb db, RabbitControl rabbit) : I
         builder.Services.AddControlInfrastructure(builder.Configuration);
         using var host = builder.Build();
 
-        // Lo que hace el caso de uso: la carga y su mensaje en un mismo guardado.
         var messageId = Guid.CreateVersion7();
         await using (var scope = host.Services.CreateAsyncScope())
         {
@@ -94,7 +92,6 @@ public sealed class OutboxPublisherTests(ControlDb db, RabbitControl rabbit) : I
             }
             catch (RabbitMQ.Client.Exceptions.OperationInterruptedException)
             {
-                // La cola aún no existe: el servicio la declara al conectarse.
                 return await EsperarMensajeAsync(cola);
             }
 

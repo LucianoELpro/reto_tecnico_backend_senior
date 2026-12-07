@@ -2,10 +2,6 @@ using System.Globalization;
 
 namespace CargaMasiva.Domain.Filas;
 
-/// <summary>
-/// Objeto de valor: un mes en formato AAAA-MM (mes 01 a 12).
-/// Si existe un Periodo, es válido: se acaban los textos sueltos que "deberían" ser periodos.
-/// </summary>
 public sealed record Periodo
 {
     private Periodo(string valor) => Valor = valor;

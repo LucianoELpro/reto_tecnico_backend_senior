@@ -3,10 +3,6 @@ using CargaMasiva.Application.Abstractions.Archivos;
 
 namespace CargaMasiva.Infrastructure.Storage;
 
-/// <summary>
-/// Descarga del filer de SeaweedFS. "seaweed://cargas/1/x.xlsx" → GET {filer}/cargas/1/x.xlsx.
-/// El HttpClient trae reintentos y circuit breaker; un 404 es permanente y no se reintenta.
-/// </summary>
 internal sealed class SeaweedFsDescarga(HttpClient http) : IDescargaArchivos
 {
     private const string Esquema = "seaweed://";
@@ -30,7 +26,6 @@ internal sealed class SeaweedFsDescarga(HttpClient http) : IDescargaArchivos
 
         respuesta.EnsureSuccessStatusCode();
 
-        // En memoria (máximo 10 MB): el lector de Excel necesita poder moverse por el archivo.
         var memoria = new MemoryStream();
         await respuesta.Content.CopyToAsync(memoria, cancellationToken).ConfigureAwait(false);
         memoria.Position = 0;

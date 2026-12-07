@@ -2,7 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Notificaciones.Infrastructure.Smtp;
 
-/// <summary>Sección "Smtp". En local apunta a Mailpit (sin usuario ni TLS); en producción, a un SMTP real.</summary>
 internal sealed class SmtpOptions
 {
     public const string Seccion = "Smtp";

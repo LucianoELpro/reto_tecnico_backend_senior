@@ -57,7 +57,6 @@ export function DetallePage() {
     }
   }, [idCarga])
 
-  // El resumen existe cuando Carga Masiva terminó de leer el archivo (antes responde 404).
   const cargarResumen = useCallback(async () => {
     try {
       setResumen(await obtenerResumen(idCarga))
@@ -79,7 +78,6 @@ export function DetallePage() {
     }
   }, [idCarga])
 
-  // Mientras la carga avanza, se consulta cada 2 s. Al llegar a un estado final, se deja de consultar.
   usePolling(
     async () => {
       await cargarCarga()

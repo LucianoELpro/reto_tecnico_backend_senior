@@ -25,7 +25,6 @@ public sealed class StagingYLecturaTests(CargaDb db)
         var invalida = new ResultadoFila.Invalida(4, "Precio no numérico: 'abc'", new FilaCruda(4, "1999-01", "X", "Y", "abc"));
 
         await staging.GuardarAsync(idCarga, "ana@reto.local", [Producto(2, $"S{idCarga}A"), Producto(3, $"S{idCarga}B")], [invalida], 1, Ct);
-        // Repetir el staging (reintento) no duplica nada.
         await staging.GuardarAsync(idCarga, "ana@reto.local", [Producto(2, $"S{idCarga}A"), Producto(3, $"S{idCarga}B")], [invalida], 1, Ct);
         await new ConsolidadorDapper(dataSource).ConsolidarAsync(idCarga, Ct);
 

@@ -2,10 +2,6 @@ using CargaMasiva.Domain.Filas.Reglas;
 
 namespace CargaMasiva.Domain.Filas;
 
-/// <summary>
-/// Pasa una fila cruda por las reglas, en orden. La primera regla que falla decide el motivo.
-/// Dominio puro: no sabe de Excel ni de base de datos, por eso se prueba en milisegundos.
-/// </summary>
 public static class ProcesadorFila
 {
     private static readonly IReglaFila[] Reglas =

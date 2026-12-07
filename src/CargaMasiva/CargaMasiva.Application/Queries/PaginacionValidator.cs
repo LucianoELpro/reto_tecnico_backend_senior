@@ -2,7 +2,6 @@ using FluentValidation;
 
 namespace CargaMasiva.Application.Queries;
 
-/// <summary>Reglas comunes de las consultas paginadas.</summary>
 internal static class PaginacionValidator
 {
     public static void Paginacion<T>(this AbstractValidator<T> validador, Func<T, long> idCarga, Func<T, int> pagina, Func<T, int> tamano)

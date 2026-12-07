@@ -10,7 +10,6 @@ using TestSupport;
 
 namespace Control.Tests.Infrastructure;
 
-/// <summary>Un PostgreSQL para todas las pruebas de integración de Control, ya migrado como control_svc.</summary>
 public sealed class ControlDb : IAsyncLifetime
 {
     private readonly PostgresReto _postgres = new();
@@ -31,7 +30,6 @@ public sealed class ControlDb : IAsyncLifetime
         new(((DbContextOptionsBuilder<ControlDbContext>)ControlDbContext.Configurar(
             new DbContextOptionsBuilder<ControlDbContext>(), CadenaControl)).Options);
 
-    /// <summary>Crea una carga en Pendiente directamente en la tabla y devuelve su id.</summary>
     public async Task<long> CrearCargaAsync(string usuario = "cargador@reto.local", string nombre = "a.xlsx")
     {
         await using var conexion = new NpgsqlConnection(CadenaControl);

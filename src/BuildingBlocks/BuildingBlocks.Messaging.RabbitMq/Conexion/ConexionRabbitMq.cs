@@ -4,10 +4,6 @@ using RabbitMQ.Client;
 
 namespace BuildingBlocks.Messaging.RabbitMq.Conexion;
 
-/// <summary>
-/// Una sola conexión TCP por proceso (es cara de abrir); los canales sí se crean por uso.
-/// La primera vez que conecta declara la topología.
-/// </summary>
 internal sealed class ConexionRabbitMq(IOptions<RabbitMqOptions> options, IHostEnvironment environment) : IAsyncDisposable
 {
     private readonly SemaphoreSlim _candado = new(1, 1);
@@ -39,7 +35,6 @@ internal sealed class ConexionRabbitMq(IOptions<RabbitMqOptions> options, IHostE
                 Password = o.Password,
                 VirtualHost = o.VirtualHost,
                 ClientProvidedName = environment.ApplicationName,
-                // Si RabbitMQ se reinicia, la librería reconecta sola y recupera los consumidores.
                 AutomaticRecoveryEnabled = true,
             };
 

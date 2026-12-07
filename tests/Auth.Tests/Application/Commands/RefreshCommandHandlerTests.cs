@@ -46,14 +46,13 @@ public sealed class RefreshCommandHandlerTests
     public async Task Refresh_TokenYaRotado_RevocaCadenaYDevuelveUnauthorized()
     {
         var login = await IniciarSesionAsync();
-        await _refresh.HandleAsync(new RefreshCommand(login.RefreshToken), Ct); // uso legítimo → refresh-2
+        await _refresh.HandleAsync(new RefreshCommand(login.RefreshToken), Ct);
 
-        // Alguien reutiliza refresh-1 (ya rotado): token robado.
         var result = await _refresh.HandleAsync(new RefreshCommand(login.RefreshToken), Ct);
 
         result.Error.ShouldBe(AuthErrors.RefreshInvalido);
         _tokens.FamiliasRevocadas.ShouldHaveSingleItem();
-        Activo("hash:refresh-2").ShouldBeFalse(); // el sucesor legítimo también cae
+        Activo("hash:refresh-2").ShouldBeFalse();
     }
 
     [Fact]

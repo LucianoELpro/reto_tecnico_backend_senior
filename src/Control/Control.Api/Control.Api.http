@@ -1,6 +1,4 @@
-# Pruebas en vivo de Control A TRAVÉS DEL GATEWAY (puerto 5000), como lo usaría el cliente.
-# Ábrelo en Visual Studio y pulsa "Send request" sobre cada bloque, en orden.
-# La contraseña sale de {{passwordCargador}} / {{passwordLector}} en http-client.env.json.user (raíz del repo, no se sube).
+# La contraseña sale de {{passwordCargador}} / {{passwordLector}} en http-client.env.json.user (raíz del repo, no se sube). Lucho
 @gateway = http://localhost:5000
 
 ### 1. Login como cargador (tiene el permiso cargas:crear)

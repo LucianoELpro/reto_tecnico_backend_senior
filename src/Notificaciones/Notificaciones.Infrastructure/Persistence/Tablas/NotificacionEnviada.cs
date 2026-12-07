@@ -1,6 +1,5 @@
 namespace Notificaciones.Infrastructure.Persistence.Tablas;
 
-/// <summary>Un correo enviado. La clave es el MessageId: el mismo mensaje no genera dos correos.</summary>
 internal sealed class NotificacionEnviada
 {
     public Guid MessageId { get; set; }

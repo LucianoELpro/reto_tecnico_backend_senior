@@ -6,10 +6,6 @@ using CargaMasiva.Application.Common;
 
 namespace CargaMasiva.Application.Mensajes;
 
-/// <summary>
-/// Puente entre la cola y el caso de uso: convierte el mensaje carga.registrada en ProcesarCargaCommand.
-/// Si el comando falla, lanza excepción para que el consumidor reintente; al agotar los intentos, la carga queda Fallida.
-/// </summary>
 public sealed class CargaRegistradaMessageHandler(IDispatcher dispatcher)
     : IMessageHandler<CargaRegistradaMensaje>, IMessageExhaustedHandler<CargaRegistradaMensaje>
 {

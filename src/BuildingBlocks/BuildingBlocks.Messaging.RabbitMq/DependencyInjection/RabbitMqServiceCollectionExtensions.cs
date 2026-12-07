@@ -15,7 +15,6 @@ namespace BuildingBlocks.Messaging.RabbitMq.DependencyInjection;
 
 public static class RabbitMqServiceCollectionExtensions
 {
-    /// <summary>Conexión, topología, publicador (IMessagePublisher) y health check de RabbitMQ.</summary>
     public static IServiceCollection AddRabbitMq(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddOptions<RabbitMqOptions>()
@@ -31,7 +30,6 @@ public static class RabbitMqServiceCollectionExtensions
         return services;
     }
 
-    /// <summary>Publica en segundo plano los mensajes de la tabla outbox del DbContext indicado.</summary>
     public static IServiceCollection AddOutboxPublisher<TContext>(this IServiceCollection services, IConfiguration configuration)
         where TContext : DbContext
     {
@@ -40,7 +38,6 @@ public static class RabbitMqServiceCollectionExtensions
         return services;
     }
 
-    /// <summary>Consume la cola con IMessageHandler&lt;T&gt;, inbox en TContext, reintentos y DLQ.</summary>
     public static IServiceCollection AddConsumidor<T, TContext>(this IServiceCollection services, string cola, IConfiguration configuration)
         where TContext : DbContext
     {

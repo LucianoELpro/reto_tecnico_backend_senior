@@ -12,7 +12,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUsuario(null)
   }, [])
 
-  // Al recargar, el access token se perdió (vivía en memoria): se recupera con el refresh token.
   useEffect(() => {
     alPerderSesion(salir)
     if (!hayRefresh()) {

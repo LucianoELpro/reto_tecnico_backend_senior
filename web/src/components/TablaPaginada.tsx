@@ -17,7 +17,6 @@ interface Props<T> {
   vacio: string
 }
 
-/** Tabla genérica con paginación. La usan el historial, los registros y los fallidos. */
 export function TablaPaginada<T>({ columnas, filas, clave, pagina, tamano, total, onPagina, vacio }: Props<T>) {
   const paginas = Math.max(1, Math.ceil(total / tamano))
 

@@ -1,9 +1,5 @@
 namespace Control.Domain.Cargas;
 
-/// <summary>
-/// Un archivo Excel subido por un usuario. Solo nace con <see cref="Crear"/>, siempre válida y en Pendiente.
-/// El estado no se cambia desde aquí: lo cambia el procedimiento control.sp_transicionar_estado.
-/// </summary>
 public sealed class CargaArchivo
 {
     public const int LargoMaximoNombre = 255;
@@ -17,7 +13,6 @@ public sealed class CargaArchivo
         FechaRegistro = fechaRegistro;
     }
 
-    // Lo usa EF Core para materializar desde la base de datos.
     private CargaArchivo()
     {
         NombreArchivo = null!;
@@ -30,12 +25,10 @@ public sealed class CargaArchivo
 
     public long TamanoBytes { get; private set; }
 
-    /// <summary>Correo de quien subió el archivo (claim "email" del token).</summary>
     public string Usuario { get; private set; }
 
     public EstadoCarga Estado { get; private set; }
 
-    /// <summary>Dónde quedó el archivo en el almacenamiento. Nulo hasta que se sube.</summary>
     public string? RutaArchivo { get; private set; }
 
     public DateTimeOffset FechaRegistro { get; private set; }
@@ -63,10 +56,6 @@ public sealed class CargaArchivo
         RutaArchivo = ruta;
     }
 
-    /// <summary>
-    /// Solo el nombre, sin carpetas: "../../etc/x.xlsx" queda "x.xlsx".
-    /// Así nadie puede escribir fuera de la carpeta de su carga en el almacenamiento.
-    /// </summary>
     public static string LimpiarNombre(string nombreArchivo)
     {
         ArgumentNullException.ThrowIfNull(nombreArchivo);

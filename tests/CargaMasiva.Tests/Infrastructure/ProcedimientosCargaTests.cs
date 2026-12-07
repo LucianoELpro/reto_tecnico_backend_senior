@@ -5,7 +5,6 @@ namespace CargaMasiva.Tests.Infrastructure;
 
 public sealed class ProcedimientosCargaTests(CargaDb db)
 {
-    // Cada prueba usa periodos propios (año distinto) para no chocar con las demás.
     private static int _anio = 2000;
 
     private static string[] Periodos(params int[] meses)

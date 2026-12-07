@@ -4,7 +4,6 @@ using Microsoft.Extensions.Logging;
 
 namespace BuildingBlocks.Application.Cqrs.Decorators;
 
-/// <summary>Registra nombre del comando, duración y si terminó bien o con qué error.</summary>
 internal sealed class LoggingCommandHandlerDecorator<TCommand, TResult>(
     ICommandHandler<TCommand, TResult> inner,
     ILogger<LoggingCommandHandlerDecorator<TCommand, TResult>> logger,

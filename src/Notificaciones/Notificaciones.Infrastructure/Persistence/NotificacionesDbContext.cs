@@ -4,7 +4,6 @@ using Notificaciones.Infrastructure.Persistence.Tablas;
 
 namespace Notificaciones.Infrastructure.Persistence;
 
-/// <summary>Esquema "notificacion": el inbox del consumidor y el registro de correos enviados.</summary>
 internal sealed class NotificacionesDbContext(DbContextOptions<NotificacionesDbContext> options) : DbContext(options)
 {
     public const string Esquema = "notificacion";

@@ -11,7 +11,6 @@ public static class NotificacionesApplicationExtensions
 {
     public static IServiceCollection AddNotificacionesApplication(this IServiceCollection services)
     {
-        // Todas las plantillas: el handler recibe la lista y elige la que aplica.
         services.AddSingleton<IPlantillaCorreo, PlantillaFinalizado>();
         services.AddSingleton<IPlantillaCorreo, PlantillaRechazada>();
         services.AddSingleton<IPlantillaCorreo, PlantillaBloqueada>();

@@ -17,7 +17,6 @@ namespace Notificaciones.Infrastructure.DependencyInjection;
 
 public static class NotificacionesInfrastructureExtensions
 {
-    /// <summary>PostgreSQL (inbox y correos enviados), SMTP con MailKit y el consumidor de la cola "notificaciones".</summary>
     public static IServiceCollection AddNotificacionesInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         var connectionString = configuration.GetConnectionString("Notificaciones")
@@ -34,7 +33,6 @@ public static class NotificacionesInfrastructureExtensions
             .ValidateDataAnnotations()
             .ValidateOnStart();
         services.AddResiliencePipeline(MailKitEnviador.Pipeline, b => b
-            // Reintentos: 2 s, 4 s, 8 s (con algo de azar para no golpear todos a la vez).
             .AddRetry(new RetryStrategyOptions
             {
                 MaxRetryAttempts = 3,
@@ -43,7 +41,6 @@ public static class NotificacionesInfrastructureExtensions
                 UseJitter = true,
                 ShouldHandle = new PredicateBuilder().Handle<Exception>(ex => ex is not OperationCanceledException),
             })
-            // Disyuntor: si la mitad de los envíos fallan, deja de intentar 30 s y falla rápido.
             .AddCircuitBreaker(new CircuitBreakerStrategyOptions
             {
                 FailureRatio = 0.5,
@@ -63,7 +60,6 @@ public static class NotificacionesInfrastructureExtensions
         return services;
     }
 
-    /// <summary>Migra el esquema "notificacion" (con candado entre réplicas).</summary>
     public static async Task InicializarBaseDeDatosAsync(this IServiceProvider services, CancellationToken cancellationToken)
     {
         var scope = services.CreateAsyncScope();

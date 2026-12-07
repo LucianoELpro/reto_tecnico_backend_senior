@@ -1,6 +1,5 @@
 namespace CargaMasiva.Domain.Filas.Reglas;
 
-/// <summary>El periodo es obligatorio y debe ser AAAA-MM con mes 01 a 12.</summary>
 public sealed class ReglaPeriodo : IReglaFila
 {
     public string? Aplicar(FilaEnLimpieza fila)
